@@ -68,3 +68,13 @@ h1,h2,.card{font-family:'Nunito Variable',sans-serif;font-weight:950}
 .wax-step dd .wax-name img{width:1.7em;height:1.7em;vertical-align:-.47em}
 .guide summary .wax-name img{height:1.25em;margin-right:.22em}
 @media(max-width:480px){.wax-step dd .wax-name img{width:1.2em;height:1.2em;vertical-align:-.26em}.wax-step dd .wax-name{white-space:normal}}
+.languages{display:flex;padding:3px;border:1px solid #ffffff30;border-radius:22px;background:#172e27}
+.languages button{padding:7px 12px;border-radius:18px;font-size:14px;font-weight:900;color:#c2d2c8;cursor:pointer}
+.languages button:hover{color:#ffcb35}
+.languages button[aria-pressed=true]{color:#102019;background:#ffcb35}
+.wax-step [data-wax="Stop waxing"]{color:#92e2b7}
+@media(max-width:1000px){
+ header{display:grid;grid-template-columns:1fr auto;gap:14px}
+ header nav{grid-row:2;grid-column:1/-1;justify-content:space-between}
+}
+@media(max-width:390px){.brand{font-size:26px;gap:5px}.brand img{width:38px}.languages button{padding:6px 9px}}

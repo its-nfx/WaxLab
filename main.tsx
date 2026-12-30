@@ -7,13 +7,20 @@ import '@fontsource-variable/fredoka'
 import './style.css'
 import Catalogue from './Catalogue'
 
-import {ru,basics} from './ru'
+import {ru,basics as russianBasics} from './ru'
+import {localize} from './english'
+const englishBasics=localize(russianBasics)
+const english=localize(ru)
+type Copy={copy:typeof ru}
+function initialLanguage(){
+ try{return localStorage.getItem('waxlab.lang')==='en'}catch{return false}
+}
 const pages=Object.keys(ru.pages)
-const label=(key:string)=>ru.pages[key as keyof typeof ru.pages]
-function Basics(){
+function Basics({en}:{en:boolean}){
+ const basics=en?englishBasics:russianBasics
  return <article className="guide">
  {basics.map(({title,text,columns,rows,star},index)=>
-  <details key={title} open={index===0}>
+  <details key={index} open={index===0}>
    <summary>{star&&<span className="text-green-400">☆ </span>}{waxText(title)}</summary>
    {text?.map(line=><p key={line}>{waxText(line)}</p>)}
    {rows&&<table><thead><tr>{columns.map(col=><th key={col}>{col}</th>)}</tr></thead>
@@ -21,28 +28,28 @@ function Basics(){
   </details>)}
  </article>
 }
+function Home({copy}:Copy){
 const cards=[
- {name:ru.cards[0],page:'Basics',Icon:Tag},
- {name:ru.cards[1],page:'Beequips',Icon:Hexagon},
- {name:ru.cards[2],page:'Values',Icon:Coins}
+ {name:copy.cards[0],page:'Basics',Icon:Tag},
+ {name:copy.cards[1],page:'Beequips',Icon:Hexagon},
+ {name:copy.cards[2],page:'Values',Icon:Coins}
 ]
-function Home(){
  return <>
  <section className="hero">
- <div><h1>{ru.heading[0]}<br/>{ru.heading[1]}</h1>
- <p>{ru.intro}</p>
+ <div><h1>{copy.heading[0]}<br/>{copy.heading[1]}</h1>
+ <p>{copy.intro}</p>
  <div className="flex flex-wrap gap-3">
- <a className="btn primary" href="#Beequips">{ru.browse} <ArrowRight size={19}/></a>
- <a className="btn" href="#Analyzer"><Camera size={19}/> {ru.analyze}</a>
+ <a className="btn primary" href="#Beequips">{copy.browse} <ArrowRight size={19}/></a>
+ <a className="btn" href="#Analyzer"><Camera size={19}/> {copy.analyze}</a>
  </div></div>
- <img src="./scarf-bee.webp" alt={ru.illustration}/>
+ <img src="./scarf-bee.webp" alt={copy.illustration}/>
  </section>
- <h2>{ru.start}</h2>
+ <h2>{copy.start}</h2>
  <div className="grid gap-4 md:grid-cols-3">{cards.map(({name,page,Icon})=>
  <a className="card" key={page} href={'#'+page}><Icon size={34}/>{name}<ArrowRight className="ml-auto" size={20}/></a>)}</div>
  </>
 }
-function Analyzer(){
+function Analyzer({copy}:Copy){
  const [file,setFile]=useState<File>()
  const [url,setUrl]=useState('')
  useEffect(()=>{
@@ -59,11 +66,20 @@ function Analyzer(){
   setUrl(link)
   return ()=>URL.revokeObjectURL(link)
  },[file])
- return <><p>{ru.upload}</p>
- <label className="btn primary cursor-pointer">{ru.choose}<input className="sr-only" type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0])}/></label>
- {url&&<><img className="max-h-96 my-5" src={url} alt={ru.preview}/><button className="btn" onClick={()=>setFile(undefined)}>{ru.remove}</button></>}</>
+ return <><p>{copy.upload}</p>
+ <label className="btn primary cursor-pointer">{copy.choose}<input className="sr-only" type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0])}/></label>
+ {url&&<><img className="max-h-96 my-5" src={url} alt={copy.preview}/><button className="btn" onClick={()=>setFile(undefined)}>{copy.remove}</button></>}</>
 }
 function App(){
+ const [en,setEn]=useState(initialLanguage)
+ const copy=en?english:ru
+ const label=(key:string)=>copy.pages[key as keyof typeof copy.pages]
+ useEffect(()=>{
+  const lang=en?'en':'ru'
+  document.documentElement.lang=lang
+  document.title='WaxLab · '+copy.heading.join(' ')
+  try{localStorage.setItem('waxlab.lang',lang)}catch{/* Storage may be disabled in offline previews. */}
+ },[en,copy])
  const [page,set]=useState(location.hash.slice(1))
  useEffect(()=>{
   function change(){set(location.hash.slice(1));window.scrollTo(0,0)}
@@ -72,9 +88,13 @@ function App(){
  },[])
  const home=!pages.includes(page)
  return <><header><a href="#" className="brand"><img src="./wax.webp" width="48" alt=""/>WaxLab</a>
- <nav>{pages.map(p=><a key={p} aria-current={page===p?'page':undefined} href={'#'+p}>{label(p)}</a>)}</nav></header>
- <main>{home?<Home/>:<section className="py-16"><a href="#">← WaxLab</a><h1 className="mt-6">{label(page)}</h1>
- {page==='Analyzer'?<Analyzer/>:page==='Basics'?<Basics/>:page==='Values'?<><p>{ru.prices}</p><a className="btn" href="https://bss-index.vercel.app/">{ru.visit}</a></>:<Catalogue/>}</section>}</main></>
+ <nav>{pages.map(p=><a key={p} aria-current={page===p?'page':undefined} href={'#'+p}>{label(p)}</a>)}</nav>
+ <div className="languages" role="group" aria-label={en?'Language':'Язык'}>
+  <button lang="ru" aria-label="Русский" aria-pressed={!en} onClick={()=>setEn(false)}>RU</button>
+  <button lang="en" aria-label="English" aria-pressed={en} onClick={()=>setEn(true)}>ENG</button>
+ </div></header>
+ <main>{home?<Home copy={copy}/>:<section className="py-16"><a href="#">← WaxLab</a><h1 className="mt-6">{label(page)}</h1>
+ {page==='Analyzer'?<Analyzer copy={copy}/>:page==='Basics'?<Basics en={en}/>:page==='Values'?<><p>{copy.prices}</p><a className="btn" href="https://bss-index.vercel.app/">{copy.visit}</a></>:<Catalogue en={en}/>}</section>}</main></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
 
