@@ -65,24 +65,32 @@ function panel(image: ImageBitmap) {
   const at = (x: number, y: number) => (y * w + x) * 4
   // Locate the top-right close button on a tight inventory screenshot.
   let right = 0,
+    buttonWidth = 0,
     top = -1,
     bottom = 0
   for (let y = 0; y < Math.min(image.height, w * 0.32); y++) {
-    let n = 0
+    let n = 0,
+      left = w,
+      last = 0
     for (let x = Math.floor(w * 0.64); x < w; x++) {
       const i = at(x, y)
       if (pixels[i] > 225 && pixels[i + 1] < 110 && pixels[i + 2] < 100) {
         n++
+        left = Math.min(left, x)
+        last = x
         if (n > w * 0.02) right = Math.max(x, right)
       }
     }
     if (n > w * 0.035) {
+      if (last - left + 1 <= w * 0.14) buttonWidth = Math.max(buttonWidth, last - left + 1)
       if (top < 0) top = y
       bottom = y
     } else if (top >= 0) break
   }
   if (!right || bottom - top < w * 0.04) throw Error('Crop')
-  const scale = (bottom - top + 1) / 31
+  const heightScale = (bottom - top + 1) / 31
+  const widthScale = buttonWidth / 35
+  const scale = Math.abs(widthScale - heightScale) < 0.06 ? (widthScale + heightScale) / 2 : heightScale
   const x0 = right - 298 * scale,
     y0 = top - 3 * scale
   const h = Math.min(1800, Math.round((image.height - y0) / scale))
@@ -102,7 +110,8 @@ export async function scan(file: File): Promise<Scan> {
   const p = ctx.getImageData(0, 0, 303, h).data
   const at = (x: number, y: number) => (303 * y + x) * 4
   // The stat boxes have a different background from restrictions and wax slots.
-  let begin = -1,
+  let consecutive = 0,
+    begin = -1,
     end = 0
   for (let y = 205; y < h; y++) {
     let gray = 0
@@ -111,8 +120,10 @@ export async function scan(file: File): Promise<Scan> {
       if (Math.abs(p[i] - 150) < 4 && Math.abs(p[i + 1] - 165) < 4 && Math.abs(p[i + 2] - 173) < 5)
         gray++
     }
-    if (gray > 55) {
-      if (begin < 0) begin = y
+    // Resized borders can match the stat background for a single row.
+    consecutive = gray > 55 ? consecutive + 1 : 0
+    if (consecutive >= 3 || (begin >= 0 && gray > 55)) {
+      if (begin < 0) begin = y - 2
       end = y
     }
     if (begin >= 0 && y > end + 12) break
@@ -157,7 +168,7 @@ export async function scan(file: File): Promise<Scan> {
             await worker.recognize(mask(14, end + 23, 151, Math.min(38, h - end - 23), true))
           ).data.text.trim()
     const raw = [title, stats, waxes].join('\n')
-    const count = waxes.match(/Used\s*:?\s*([0-5])\b/i)?.[1] ?? ''
+    const count = waxes.match(/Used\s*:?\s*([0-5])\b/i)?.[1] ?? countVisibleSlots(p, end)
     const slots = Array.from({ length: Number(count) }, (_, i) => readWax(p, end, i))
     const clean = title.replace(/^[^a-z]+|[^a-z]+$/gi, '').trim()
     const name = names.find((n) => n.toLowerCase() === clean.toLowerCase()) || clean
@@ -167,12 +178,43 @@ export async function scan(file: File): Promise<Scan> {
   }
 }
 
+function countVisibleSlots(p: Uint8ClampedArray, end: number) {
+  // A cropped row can still show all five wax types above the marks.
+  const height = p.length / (303 * 4) - end
+  if (height < 112) {
+    if (height < 80) return ''
+    for (let slot = 0; slot < 5; slot++) {
+      if (readWax(p, end, slot).startsWith('?')) return ''
+    }
+    return '5'
+  }
+  let used = 0
+  for (let slot = 0; slot < 5; slot++) {
+    const center = 44 + 53 * slot
+    let gray = 0
+    for (let y = end + 74; y < end + 104; y++) {
+      for (let x = center - 10; x < center + 10; x++) {
+        const i = (303 * y + x) * 4
+        const r = p[i],
+          g = p[i + 1],
+          b = p[i + 2]
+        if (r >= 108 && r <= 147 && g - r >= 6 && g - r <= 21 && b - g >= 2 && b - g <= 20) gray++
+      }
+    }
+    if (gray >= 570) continue
+    if (slot !== used || !/[✓✗]$/.test(readWax(p, end, slot))) return ''
+    used++
+  }
+  return String(used)
+}
+
 function cleanStats(stats: string) {
   return stats
     .replace(/[{}]/g, (m) => (m === '{' ? '(' : ')'))
     .replace(/\n+/g, '\n')
     .replace(/\n(?=[(a-zA-Z])/g, ' ')
-    .replace(/\[Hive Bonus\]\s*/gi, '[Hive Bonus] ')
+    .replace(/\[[HM]ive Bonus[\]|)] */gi, '[Hive Bonus] ')
+    .replace(/(\d%)[¢s\d](?= [A-Z])/g, '$1')
 }
 
 // Read the overlay separately so a red failure mark never counts as wax color.

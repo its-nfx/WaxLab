@@ -130,7 +130,7 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
                 <label>
                   {en ? 'Stats and abilities' : 'Статы и способности'}
                   <textarea
-                    rows={6}
+                    rows={Math.min(14, Math.max(6, result.stats.split('\n').length))}
                     value={result.stats}
                     onChange={(e) => update({ ...result, stats: e.target.value })}
                   />
@@ -156,6 +156,13 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
                     ))}
                   </select>
                 </label>
+                {result.slots.some((slot) => slot.endsWith('?')) && (
+                  <p className="text-sm">
+                    {en
+                      ? 'Some ✓/✗ marks could not be read. Set them manually or upload a screenshot showing the bottom of every slot.'
+                      : 'Не удалось прочитать часть отметок ✓/✗. Укажи их вручную или загрузи скрин, где виден низ всех слотов.'}
+                  </p>
+                )}
                 {result.slots.length > 0 && (
                   <ol>
                     {result.slots.map((slot, i) => {
