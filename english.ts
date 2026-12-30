@@ -1,4 +1,8 @@
 const english:Record<string,string> = {
+  "Цель — бонус улья Convert Rate at Hive (CRAH) от 5,6%, в идеале от 6,1%. Caustic Wax не открывает уникальных статов. Рискуй только ради особенно высокого CRAH, если шапку легко заменить.": "Aim for a Convert Rate at Hive (CRAH) hive bonus of 5.6% or higher, ideally 6.1%+. Caustic Wax unlocks no exclusive stats. Only risk it for an exceptional CRAH roll on a hat you can easily replace.",
+  "CRAH < 5,6% и 2+ успеха Hard Wax": "CRAH < 5.6% and 2+ Hard Wax successes",
+  "CRAH < 5,6% и (2+ успеха Hard Wax или сработал Caustic Wax)": "CRAH < 5.6% and (2+ Hard Wax successes or a successful Caustic Wax)",
+  "Выбросить или рискнуть с Caustic Wax": "Discard or risk Caustic Wax",
   "Основы": "Basics",
   "Биквипы": "Beequips",
   "Анализатор": "Analyzer",
