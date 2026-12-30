@@ -3,31 +3,31 @@ import {Search} from 'lucide-react'
 import {guides,type Guide} from './guides'
 
 const slug=(name:string)=>name.toLowerCase().replaceAll(' ','-')
-const icons:Record<string,string>=JSON.parse(document.getElementById('offline-icons')?.textContent||'{}')
+import {itemIcon,waxText} from './WaxText'
 function Entry({item}:{item:Guide}){
  const {name,star,steps,debug,note,advanced}=item
  return <details name="beequip">
   <summary>
-   <img width="58" height="58" alt="" src={icons[slug(name)]||'./items/'+slug(name)+'.webp'}/>
+   <img width="58" height="58" alt="" src={itemIcon(name)}/>
    <span>{name} {star&&<span className="text-green-400">☆</span>}
    </span>
   </summary>
-  {note&&<p className="tip">{note}</p>}
+  {note&&<p className="tip">{waxText(note)}</p>}
   {steps.map(([slot,...choices])=>
    <section key={slot} className="wax-step">
-    <h3>{slot}</h3>
+    <h3>{waxText(slot)}</h3>
     <dl>{choices.map(([condition,action])=>
      <div key={condition}>
-      <dt className={condition?'':'sr-only'}>{condition||slot}</dt>
-      <dd data-wax={action}>{action}</dd>
+      <dt className={condition?'':'sr-only'}>{waxText(condition||slot)}</dt>
+      <dd data-wax={action}>{waxText(action)}</dd>
      </div>
     )}</dl>
    </section>
   )}
-  {star&&<p><span className="text-green-400">☆</span> <a href="#Basics">Когда можно рискнуть с Caustic Wax?</a></p>}
+  {star&&<p><span className="text-green-400">☆</span> <a href="#Basics">{waxText('Когда можно рискнуть с Caustic Wax?')}</a></p>}
   {(debug||advanced)&&<details className="advanced">
-   <summary>Для опытных игроков · Debug Wax</summary>
-   {advanced&&<p>{advanced}</p>}
+   <summary>{waxText('Для опытных игроков · Debug Wax')}</summary>
+   {advanced&&<p>{waxText(advanced)}</p>}
    {debug&&<>
    <h3>{debug.stat}</h3>
    <div className="overflow-x-auto">
@@ -36,7 +36,7 @@ function Entry({item}:{item:Guide}){
      <tbody>{debug.rows.map(row=><tr key={row[0]}>{row.map((v,i)=><td key={i}>{v}</td>)}</tr>)}</tbody>
     </table>
    </div>
-   <p>Смотри столбец следующего воска. Если порог достигнут, Debug Wax в приоритете.</p>
+   <p>{waxText('Смотри столбец следующего воска. Если порог достигнут, Debug Wax в приоритете.')}</p>
    </>}
   </details>}
   <a className="source" href={'https://www.bsswiki.com/wiki/beequips/'+slug(name)} target="_blank" rel="noreferrer">Иконка · BSS Wiki ↗</a>

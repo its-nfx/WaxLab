@@ -1,3 +1,4 @@
+import {waxText} from './WaxText'
 import {useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ArrowRight,Camera,Coins,Hexagon,Tag} from 'lucide-react'
@@ -13,10 +14,10 @@ function Basics(){
  return <article className="guide">
  {basics.map(({title,text,columns,rows,star},index)=>
   <details key={title} open={index===0}>
-   <summary>{star&&<span className="text-green-400">☆ </span>}{title}</summary>
-   {text?.map(line=><p key={line}>{line}</p>)}
+   <summary>{star&&<span className="text-green-400">☆ </span>}{waxText(title)}</summary>
+   {text?.map(line=><p key={line}>{waxText(line)}</p>)}
    {rows&&<table><thead><tr>{columns.map(col=><th key={col}>{col}</th>)}</tr></thead>
-   <tbody>{rows.map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{cell}</td>)}</tr>)}</tbody></table>}
+   <tbody>{rows.map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{waxText(cell)}</td>)}</tr>)}</tbody></table>}
   </details>)}
  </article>
 }
