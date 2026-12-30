@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+.catalogue summary img{height:58px;object-fit:contain;margin-right:10px}
+.catalogue a{color:#a7d9bf;text-decoration:underline}
+.catalogue .source{display:inline-block;font-size:13px;margin:12px 0 18px}
+.guide.catalogue td:first-child{width:auto}
+.catalogue table{min-width:330px}
+body{background:#0d1d19;color:#fff4d9;font:700 17px 'Nunito Variable',sans-serif}
+header,main{width:min(1190px,91%);margin:auto}
+header,nav,.brand,.btn,.card{display:flex;align-items:center}
+header{justify-content:space-between;padding:25px 0;border-bottom:1px solid #ffffff15}
+nav{gap:4vw}
+.brand,h1,h2,.card{font-family:'Fredoka Variable',sans-serif;font-weight:600}
+.brand{font-size:33px;gap:10px}
+nav a:hover,[aria-current],.card svg:first-child{color:#ffcb35}
+.hero{display:grid;grid-template-columns:1fr 1.08fr;align-items:center;padding:5vw 0}
+ .hero img{width:100%;aspect-ratio:3/2;object-fit:contain}
+h1{font-size:clamp(50px,6.6vw,90px);line-height:1;letter-spacing:-.03em}
+p{color:#c2d2c8;font-size:19px;max-width:455px;margin:24px 0 32px}
+.btn{border:1px solid #71877c;padding:14px 21px;border-radius:30px;width:fit-content;gap:10px;font-weight:850;font-size:16px;cursor:pointer}
+.primary{background:#ffcb35;color:#102019;border-color:transparent}
+.btn:hover,.btn:focus-within{background:#fff4d9;color:#102019}
+h2{font-size:32px;margin:22px 0}
+.card{background:#192f28;padding:28px;gap:18px;border-radius:18px;font-size:22px}
+.card:hover{background:#234338}
+main{padding-bottom:60px}
+@media(max-width:950px){.hero{grid-template-columns:1fr}.hero img{max-width:510px;margin:auto}.card{padding:18px;font-size:18px;gap:10px}}
+@media(max-width:680px){header{flex-direction:column;gap:16px}nav{width:100%;justify-content:space-between;font-size:15px;gap:0}.hero{padding-top:40px}.btn{font-size:14px;padding:12px}.hero img{margin-top:20px}}
+
+h1,h2,.card{font-family:'Nunito Variable',sans-serif;font-weight:950}
+.guide{max-width:860px;margin-top:36px}
+.guide details{background:#192f28;border-radius:16px;margin-bottom:12px;padding:0 clamp(12px,3vw,26px) 1px}
+.guide summary{cursor:pointer;font-size:clamp(18px,3vw,23px);font-weight:850;padding:20px 0;list-style:none;display:flex;gap:8px;align-items:center}
+.guide summary:after{content:'+';color:#ffcb35;margin-left:auto}
+.guide details[open] summary:after{content:'−'}
+.guide p{max-width:68ch;font-size:17px;line-height:1.55;margin:0 0 18px;font-weight:600}
+.guide table{width:100%;margin-bottom:20px;text-align:left;font-size:clamp(13px,2vw,16px)}
+.guide td,.guide th{padding:10px 4px;border-top:1px solid #ffffff19}
+.guide th{color:#ffcb35}
+.guide td:first-child{width:38%}
+.guide td+td{color:#c2d2c8}
+@media(max-width:760px){header{flex-direction:column;gap:15px}nav{font-size:clamp(12px,3.8vw,15px);width:100%;justify-content:space-between;gap:0}.hero img{max-width:100%}main section>h1{font-size:clamp(36px,9vw,54px)}}
+.catalogue .how,.catalogue .tip{font-size:16px;max-width:100%;margin-bottom:20px}
+.catalogue .wax-step{margin:0 0 22px}
+.catalogue h3{margin:0 0 9px;font-size:18px;font-weight:850;color:#ffdc81}
+.wax-step dl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-rows:auto auto;gap:1px;border-radius:12px;background:#385047;overflow:hidden;border:1px solid #385047}
+.wax-step dl div{display:grid;grid-row:span 2;grid-template-rows:subgrid;text-align:center}
+.wax-step dt,.wax-step dd{display:grid;place-items:center;padding:12px;line-height:1.35}
+.wax-step dt:not(.sr-only){font-size:16px;background:#213e34;color:#dcece3}
+.wax-step dd{background:#10261f;font-weight:900;color:#fff4d9}
+.wax-step dt.sr-only+dd{grid-row:span 2}
+.wax-step [data-wax^="Hard Wax"]{color:#ffcf54}
+.wax-step [data-wax="Swirled Wax"]{color:#cdb6ff}
+.wax-step [data-wax^="Caustic Wax"]{color:#ffab89}
+.wax-step [data-wax="Остановись"]{color:#92e2b7}
+.guide.catalogue .advanced{background:transparent;padding:0;border-top:1px solid #ffffff1a;border-radius:0;margin:0}
+.guide.catalogue .advanced summary{font-size:15px;color:#acc4b8;font-weight:650;padding:13px 0}
+.guide.catalogue .advanced summary:after{font-size:18px;color:inherit}
+@media(max-width:680px){
+ .catalogue label{flex-basis:100%}
+ .wax-step dl{display:block}
+ .wax-step dl div{grid-template-columns:55% 45%;grid-template-rows:auto;text-align:left}
+ .wax-step dl div+div{border-top:1px solid #385047}
+ .wax-step dt:not(.sr-only),.wax-step dd{font-size:15px;padding:10px;justify-items:start;overflow-wrap:anywhere}
+ .wax-step dt.sr-only+dd{grid-column:span 2;justify-items:center}
+}

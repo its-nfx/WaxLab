@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420">
+<defs>
+<g id="flower"><path stroke="#81ac74" stroke-width="4" d="M0 0v48l-15-16"/>
+<path stroke="#fff1cd" stroke-width="14" stroke-linecap="round" d="M0-12v24M-11-6l22 12M-11 6l22-12"/><circle r="8" fill="#fcb92e"/></g>
+<g id="star"><path fill="#ffe49e" d="M0-9Q1 0 7 0Q0 1 0 9Q-1 0-7 0Q0-1 0-9"/></g></defs>
+<path fill="#ffda77" d="M493 24a40 40 0 1 0 40 54q-52 7-40-54"/>
+<use href="#star" x="380" y="46"/><use href="#star" x="240" y="73"/><use href="#star" x="60" y="205"/><use href="#star" x="554" y="182"/>
+<path fill="#193e36" d="M9 335Q130 204 330 301Q528 158 600 267V360H9"/>
+<path fill="#245644" d="M0 364Q120 242 420 345L600 286V389H0"/>
+<path fill="#327156" d="M0 415Q330 360 600 303V420H0"/>
+<g fill="none" stroke="#ef6644" stroke-width="10"><path d="M181 145Q295 219 416 144M298 181v46"/>
+<path d="M298 207C220 129 222 232 298 207C382 131 365 236 298 207Z"/></g>
+<g transform="translate(85 51) rotate(14 55 55)"><svg xmlns="http://www.w3.org/2000/svg" width="115" height="115" viewBox="0 0 100 100">
+<g stroke="#101e19" stroke-width="5" stroke-linejoin="round"><path fill="#fff1cd" d="M47 48C-14 40 14-13 47 36C70-17 100 27 47 48Z"/>
+<rect x="7" y="36" width="86" height="56" rx="17" fill="#ffca31"/><path fill="#101e19" d="M24 37h10v53H24z"/><path d="M51 56v8m26-8v8m-18 6q6 8 11 0" fill="none" stroke-linecap="round"/></g></svg>
+</g>
+<g transform="translate(511 55) scale(-1 1) rotate(12 55 55)"><svg xmlns="http://www.w3.org/2000/svg" width="115" height="115" viewBox="0 0 100 100">
+<g stroke="#101e19" stroke-width="5" stroke-linejoin="round"><path fill="#fff1cd" d="M47 48C-14 40 14-13 47 36C70-17 100 27 47 48Z"/>
+<rect x="7" y="36" width="86" height="56" rx="17" fill="#ffca31"/><path fill="#101e19" d="M24 37h10v53H24z"/><path d="M51 56v8m26-8v8m-18 6q6 8 11 0" fill="none" stroke-linecap="round"/></g></svg>
+</g>
+<path fill="#ffd652" d="M238 237l60-23 60 23-60 25Z"/><path fill="#ffbd21" d="M238 237l60 25v66l-60-26Z"/><path fill="#de8a19" d="M298 262l60-25v65l-60 26Z"/>
+<path fill="none" stroke="#ec6544" stroke-width="12" d="M267 315v-65l59-26m-59 2 62 25v63"/>
+<use href="#flower" x="112" y="341"/><use href="#flower" transform="translate(163 370) scale(.65)"/><use href="#flower" x="499" y="319"/><use href="#flower" transform="translate(436 351) scale(.8)"/>
+</svg>
+
