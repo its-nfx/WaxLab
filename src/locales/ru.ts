@@ -19,6 +19,7 @@ export const ru = {
 export const basics = [
   {
     title: 'Что брать в Dapper Bear Shop',
+    beequipIcons: true,
     columns: ['Биквип', 'Мин. потенциал'],
     rows: [
       ['Bead Lizard', '2★'],
@@ -34,9 +35,10 @@ export const basics = [
   },
   {
     title: 'На что лучше не тратить воск',
+    beequipIcons: true,
     columns: ['Биквип', 'Почему'],
     rows: [
-      ['Bottlecap', 'Ценится только Buzz Bomb. Ради него редко стоит тратить Caustic и Swirled.'],
+      ['Bottle Cap', 'Ценится только Buzz Bomb. Ради него редко стоит тратить Caustic и Swirled.'],
       ['Camo Bandana', 'Даже с высоким SCP трудно найти покупателя.'],
       [
         'Demon Talisman',
