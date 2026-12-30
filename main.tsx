@@ -13,7 +13,7 @@ const englishBasics=localize(russianBasics)
 const english=localize(ru)
 type Copy={copy:typeof ru}
 function initialLanguage(){
- try{return localStorage.getItem('waxlab.lang')==='en'}catch{return false}
+ try{return localStorage.getItem('waxlab.lang')!=='ru'}catch{return true}
 }
 const pages=Object.keys(ru.pages)
 function Basics({en}:{en:boolean}){
