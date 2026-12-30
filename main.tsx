@@ -22,9 +22,11 @@ function Basics({en}:{en:boolean}){
  {basics.map(({title,text,columns,rows,star},index)=>
   <details key={index} open={index===0}>
    <summary>{star&&<span className="text-green-400">☆ </span>}{waxText(title)}</summary>
+   <div className="fold">
    {text?.map(line=><p key={line}>{waxText(line)}</p>)}
    {rows&&<table><thead><tr>{columns.map(col=><th key={col}>{col}</th>)}</tr></thead>
    <tbody>{rows.map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{waxText(cell)}</td>)}</tr>)}</tbody></table>}
+   </div>
   </details>)}
  </article>
 }
@@ -93,7 +95,7 @@ function App(){
   <button lang="ru" aria-label="Русский" aria-pressed={!en} onClick={()=>setEn(false)}>RU</button>
   <button lang="en" aria-label="English" aria-pressed={en} onClick={()=>setEn(true)}>ENG</button>
  </div></header>
- <main>{home?<Home copy={copy}/>:<section className="py-16"><a href="#">← WaxLab</a><h1 className="mt-6">{label(page)}</h1>
+ <main key={page}>{home?<Home copy={copy}/>:<section className="py-16"><a href="#">← WaxLab</a><h1 className="mt-6">{label(page)}</h1>
  {page==='Analyzer'?<Analyzer copy={copy}/>:page==='Basics'?<Basics en={en}/>:page==='Values'?<><p>{copy.prices}</p><a className="btn" href="https://bss-index.vercel.app/">{copy.visit}</a></>:<Catalogue en={en}/>}</section>}</main></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

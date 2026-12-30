@@ -14,6 +14,7 @@ function Entry({item,en}:{item:Guide,en:boolean}){
    <span>{name} {star&&<span className="text-green-400">☆</span>}
    </span>
   </summary>
+  <div className="fold">
   {note&&<p className="tip">{waxText(note)}</p>}
   {steps.map(([slot,...choices])=>
    <section key={slot} className="wax-step">
@@ -29,6 +30,7 @@ function Entry({item,en}:{item:Guide,en:boolean}){
   {star&&<p><span className="text-green-400">☆</span> <a href="#Basics">{waxText(en?'When is Caustic Wax worth the risk?':'Когда можно рискнуть с Caustic Wax?')}</a></p>}
   {(debug||advanced)&&<details className="advanced">
    <summary>{waxText(en?'When should I use Debug Wax?':'Когда использовать Debug Wax?')}</summary>
+   <div className="fold">
    {advanced&&<p>{waxText(advanced)}</p>}
    {debug&&<>
    <h3>{debug.stat}</h3>
@@ -40,8 +42,10 @@ function Entry({item,en}:{item:Guide,en:boolean}){
    </div>
    <p>{waxText(en?'Check the column for your next wax. If you meet the threshold, prioritize Debug Wax.':'Смотри столбец следующего воска. Если порог достигнут, Debug Wax в приоритете.')}</p>
    </>}
+   </div>
   </details>}
   <a className="source" href={'https://www.bsswiki.com/wiki/beequips/'+slug(name)} target="_blank" rel="noreferrer">{en?'Icon':'Иконка'} · BSS Wiki ↗</a>
+  </div>
  </details>
 }
 
