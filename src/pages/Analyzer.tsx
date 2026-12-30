@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { scan, names, type Scan } from '../utils/ocr'
 const waxTypes = ['Hard Wax', 'Swirled Wax', 'Caustic Wax', 'Soft Wax', 'Debug Wax', '?']
 import { itemIcon } from '../utils/icons'
+import WaxAdvice from '../components/WaxAdvice'
+import { supported } from '../utils/recommend'
 export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
   const [file, setFile] = useState<File>()
   const [url, setUrl] = useState('')
@@ -80,9 +82,38 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
           </button>
         )}
       </div>
-      {url && (
+      {!file && !result && (
+        <div className="mt-5">
+          <div className="text-sm mb-2">
+            {en ? 'Try wax advice without a screenshot' : 'Проверить схему без скриншота'}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {supported.map((name) => (
+              <button
+                key={name}
+                className="btn"
+                onClick={() => update({ name, stars: '0', stats: '', slots: [], waxes: '0', raw: '' })}
+              >
+                <img width="28" alt="" src={itemIcon(name)} />
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {!file && result && (
+        <button className="btn mt-4" onClick={() => update(undefined)}>
+          {en ? 'Reset' : 'Сбросить'}
+        </button>
+      )}
+      {(url || result) && (
         <div className="grid gap-6 mt-6 md:grid-cols-[minmax(230px,340px)_1fr] items-start">
-          <img className="max-h-[650px] rounded-xl" src={url} alt={copy.preview} />
+          <div className="grid gap-4 min-w-0">
+            {result && (
+              <WaxAdvice key={JSON.stringify([result.name, result.stats])} card={result} en={en} />
+            )}
+            {url && <img className="max-h-[650px] rounded-xl" src={url} alt={copy.preview} />}
+          </div>
           <section aria-live="polite" className="bg-[#192f28] rounded-2xl p-6 min-w-0">
             {error ? (
               <span>
@@ -100,15 +131,36 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
                   {names.includes(result.name) && result.name !== 'Lump Of Coal' && (
                     <img src={itemIcon(result.name)} width="52" alt="" />
                   )}
-                  <strong>{en ? 'Check the results' : 'Проверь результат'}</strong>
+                  <strong>
+                    {file
+                      ? en
+                        ? 'Check the results'
+                        : 'Проверь результат'
+                      : en
+                        ? 'Wax history'
+                        : 'История восков'}
+                  </strong>
                 </div>
                 <label>
                   Beequip
-                  <input
-                    list="names"
-                    value={result.name}
-                    onChange={(e) => update({ ...result, name: e.target.value })}
-                  />
+                  {file ? (
+                    <input
+                      list="names"
+                      value={result.name}
+                      onChange={(e) => update({ ...result, name: e.target.value })}
+                    />
+                  ) : (
+                    <select
+                      value={result.name}
+                      onChange={(e) =>
+                        update({ ...result, name: e.target.value, waxes: '0', slots: [], stars: '0' })
+                      }
+                    >
+                      {supported.map((name) => (
+                        <option key={name}>{name}</option>
+                      ))}
+                    </select>
+                  )}
                 </label>
                 <datalist id="names">
                   {names.map((n) => (
@@ -127,14 +179,16 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
                     ))}
                   </select>
                 </label>
-                <label>
-                  {en ? 'Stats and abilities' : 'Статы и способности'}
-                  <textarea
-                    rows={Math.min(14, Math.max(6, result.stats.split('\n').length))}
-                    value={result.stats}
-                    onChange={(e) => update({ ...result, stats: e.target.value })}
-                  />
-                </label>
+                {file && (
+                  <label>
+                    {en ? 'Stats and abilities' : 'Статы и способности'}
+                    <textarea
+                      rows={Math.min(14, Math.max(6, result.stats.split('\n').length))}
+                      value={result.stats}
+                      onChange={(e) => update({ ...result, stats: e.target.value })}
+                    />
+                  </label>
+                )}
                 <label>
                   {en ? 'Waxes used' : 'Использовано восков'}
                   <select
@@ -207,10 +261,12 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
                     })}
                   </ol>
                 )}
-                <details className="mt-4">
-                  <summary>OCR</summary>
-                  <pre className="whitespace-pre-wrap break-words">{result.raw}</pre>
-                </details>
+                {file && (
+                  <details className="mt-4">
+                    <summary>OCR</summary>
+                    <pre className="whitespace-pre-wrap break-words">{result.raw}</pre>
+                  </details>
+                )}
               </>
             )}
           </section>

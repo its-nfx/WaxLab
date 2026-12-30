@@ -619,7 +619,7 @@ h2,
   margin: 16px 0;
   color: #ffdc81;
 }
-.reader :is(input:not([type='file']), textarea, select) {
+.reader :is(input:not([type='file'], [type='checkbox']), textarea, select) {
   display: block;
   width: 100%;
   margin-top: 5px;
