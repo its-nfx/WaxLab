@@ -25,7 +25,7 @@
 2. Search **Beequips** by name or stat. The catalogue covers 34 items in English and Russian.
 3. Find your next wax slot and match your stats to a condition. Expand the optional Debug Wax section for advanced thresholds where available.
 
-**Analyzer** currently previews screenshots locally. **Values** links to BSS Index. Automatic stat recognition and in-app price comparisons are still in development.
+**Analyzer** reads cropped English Beequip cards locally using Tesseract.js. Include the red close button and wax row. Check the editable results against the screenshot, especially small digits and wax types. No screenshots are uploaded. **Values** links to BSS Index. In-app price comparisons are still in development.
 
 ## Local development
 

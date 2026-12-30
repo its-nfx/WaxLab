@@ -2,6 +2,13 @@ import fs from 'node:fs'
 const read = (p) => fs.readFileSync('dist/' + p, 'utf8')
 const uri = (p, t) => 'data:' + t + ';base64,' + fs.readFileSync('dist/' + p).toString('base64')
 const logo = uri('favicon.svg', 'image/svg+xml')
+function embedOCR(code) {
+  return code.replace(
+    /\/WaxLab\/assets\/((?:worker\.min|tesseract-core-lstm\.wasm|eng\.traineddata)-[\w-]+\.(?:js|gz))/g,
+    (_, file) =>
+      uri('assets/' + file, file.endsWith('.gz') ? 'application/octet-stream' : 'text/javascript'),
+  )
+}
 const html = read('index.html')
   .replace(/<link rel="preload" as="image"[^>]*>/g, '')
   .replace('/WaxLab/favicon.svg', logo)
@@ -9,7 +16,7 @@ const html = read('index.html')
     /<script[^>]+src="\/WaxLab\/([^"]+)"><\/script>/,
     (_, p) =>
       '<script type="module">' +
-      read(p)
+      embedOCR(read(p))
         .replaceAll('</script', '<\\/script')
         .replaceAll('./favicon.svg', logo)
         .replaceAll('./images/scarf-bee.webp', uri('images/scarf-bee.webp', 'image/webp')) +

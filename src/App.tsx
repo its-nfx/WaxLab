@@ -70,7 +70,7 @@ export default function App() {
             <a href="#">← WaxLab</a>
             <h1 className="mt-6">{label(page)}</h1>
             {page === 'Analyzer' ? (
-              <Analyzer copy={copy} />
+              <Analyzer copy={copy} en={en} />
             ) : page === 'Basics' ? (
               <Basics en={en} />
             ) : page === 'Values' ? (

@@ -21,8 +21,8 @@ const english: Record<string, string> = {
   'С чего начать': 'Start here',
   'Пчела в красном шарфе над кубиками воска и ромашками':
     'A bee in a red scarf hovering over beeswax cubes and daisies',
-  'Вставь скриншот через Ctrl+V или выбери файл. Пока доступен только предпросмотр. Распознавание статов в разработке.':
-    'Paste a screenshot with Ctrl+V or choose a file. You can preview it here while stat recognition is in development.',
+  'Вставь скриншот через Ctrl+V или перетащи его сюда. Нужна английская карточка целиком, с красным крестиком. Распознавание идёт на устройстве. Проверь цифры и воск.':
+    'Paste with Ctrl+V or drop a screenshot here. Crop to the full English item card, including the red X. Recognition runs on your device. Check the numbers and waxes.',
   'Выбрать скриншот': 'Choose screenshot',
   'Скриншот биквипа': 'Beequip screenshot',
   Убрать: 'Remove',
@@ -309,11 +309,9 @@ const english: Record<string, string> = {
   'Порог 2★': '2★ threshold',
   'Порог 4★': '4★ threshold',
 }
-
 export function translate(text: string) {
   return english[text] ?? text.replace(/(\d),(?=\d)/g, '$1.')
 }
-
 // Translate display strings only. Keep item identifiers and numerical thresholds shared.
 export function localize<T>(data: T): T {
   return JSON.parse(JSON.stringify(data, (_, v) => (typeof v === 'string' ? translate(v) : v)))
