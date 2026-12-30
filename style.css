@@ -59,8 +59,23 @@ h1,h2,.card{font-family:'Nunito Variable',sans-serif;font-weight:950}
 .guide.catalogue .advanced{background:transparent;padding:0;border-top:1px solid #ffffff1a;border-radius:0;margin:0}
 .guide.catalogue .advanced summary{font-size:15px;color:#acc4b8;font-weight:650;padding:13px 0}
 .guide.catalogue .advanced summary:after{font-size:18px;color:inherit}
+.catalog-search{position:relative;flex:1 1 260px;min-width:0;height:52px;color:#b1c7bb;
+ background:#162c25;border:1px solid #456158;border-radius:26px}
+.catalog-search>svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);pointer-events:none}
+.catalog-search input{appearance:none;display:block;width:100%;height:100%;padding:0 48px;
+ background:transparent;border:none;border-radius:inherit;outline:none;color:#fff4d9;font-size:16px}
+.catalog-search input::placeholder{color:#abc0b5;opacity:1}
+.catalog-search input::-webkit-search-cancel-button{appearance:none}
+.catalog-search:hover{border-color:#79968a}
+.catalog-search:focus-within{color:#ffcb35;border-color:currentColor;box-shadow:0 0 0 3px #ffcb351c;outline:1px solid transparent}
+.catalog-search button{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+ width:34px;height:34px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:#c2d2c8}
+.catalog-search button:is(:hover,:focus-visible){background:#2b493e;color:#fff4d9}
+@media(prefers-reduced-motion:no-preference){
+ .catalog-search{transition:color .16s,border-color .16s,box-shadow .16s}
+}
 @media(max-width:680px){
- .catalogue label{flex-basis:100%}
+ .catalog-search{flex-basis:100%}
  .wax-step dl{display:block}
  .wax-step dl div{grid-template-columns:55% 45%;grid-template-rows:auto;text-align:left}
  .wax-step dl div+div{border-top:1px solid #385047}

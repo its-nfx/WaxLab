@@ -1,5 +1,5 @@
-import {useState} from 'react'
-import {Search} from 'lucide-react'
+import {useRef,useState} from 'react'
+import {Search,X} from 'lucide-react'
 import {guides,type Guide} from './guides'
 
 const slug=(name:string)=>name.toLowerCase().replaceAll(' ','-')
@@ -50,15 +50,25 @@ function Entry({item,en}:{item:Guide,en:boolean}){
 }
 
 export default function Catalogue({en}:{en:boolean}){
+ const input=useRef<HTMLInputElement>(null)
  const [query,search]=useState('')
+ function clearSearch(){
+  search('')
+  input.current?.focus()
+ }
  const [mode,setMode]=useState('all')
  const list=(en?englishGuides:guides).filter(g=>(mode==='all'||(mode==='☆' ? g.star : g.debug))&&
   [g.name,g.note,g.advanced,g.debug?.stat,...g.steps.flat(2)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  return <article className="guide catalogue">
   <div className="flex flex-wrap gap-2 items-center mb-5">
-   <label className="flex items-center gap-2 rounded-full border border-white/25 px-4 py-3 grow min-w-0">
-    <Search size={20}/><input type="search" className="w-full min-w-0" aria-label={en?'Search Beequips':'Поиск биквипа'} placeholder={en?'Name or stat':'Название или стат'} value={query} onChange={e=>search(e.target.value)}/>
-   </label>
+   <div className="catalog-search">
+    <Search size={20} aria-hidden="true"/>
+    <input ref={input} type="search" aria-label={en?'Search Beequips':'Поиск биквипа'}
+     placeholder={en?'Search by name or stat':'Поиск по названию или стату'}
+     value={query} onChange={e=>search(e.target.value)}
+     onKeyDown={e=>{if(e.key==='Escape') clearSearch()}}/>
+    {query&&<button type="button" aria-label={en?'Clear search':'Очистить поиск'} onClick={clearSearch}><X size={17}/></button>}
+   </div>
    {['all','Debug Wax','☆'].map(key=>
     <button key={key} className={'btn '+(mode===key?'primary':'')} aria-pressed={mode===key}
      aria-label={key==='☆'?(en?'Green star':'Зелёная звезда'):undefined}
