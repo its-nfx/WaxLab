@@ -4,7 +4,7 @@ import { scan, names, type Scan } from '../utils/ocr'
 const waxTypes = ['Hard Wax', 'Swirled Wax', 'Caustic Wax', 'Soft Wax', 'Debug Wax', '?']
 import { itemIcon } from '../utils/icons'
 import WaxAdvice from '../components/WaxAdvice'
-import { supported } from '../utils/recommend'
+import { supported, waxSlot } from '../utils/recommend'
 export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
   const [file, setFile] = useState<File>()
   const [url, setUrl] = useState('')
@@ -213,8 +213,8 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
                 {result.slots.some((slot) => slot.endsWith('?')) && (
                   <p className="text-sm">
                     {en
-                      ? 'Some ✓/✗ marks could not be read. Set them manually or upload a screenshot showing the bottom of every slot.'
-                      : 'Не удалось прочитать часть отметок ✓/✗. Укажи их вручную или загрузи скрин, где виден низ всех слотов.'}
+                      ? 'Choose the wax type and mark each Hard Wax as a success or failure.'
+                      : 'Выбери тип воска и укажи для каждого Hard Wax, сработал он или нет.'}
                   </p>
                 )}
                 {result.slots.length > 0 && (
@@ -236,26 +236,38 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
                           <select
                             aria-label={(en ? 'Wax ' : 'Воск ') + (i + 1)}
                             value={type}
-                            onChange={(e) => change(e.target.value + ' ' + status)}
+                            onChange={(e) =>
+                              change(waxSlot(e.target.value, type === '?' ? status : '?'))
+                            }
                           >
                             {waxTypes.map((t) => (
                               <option key={t}>{t}</option>
                             ))}
                           </select>
-                          <select
-                            aria-label={(en ? 'Outcome ' : 'Результат ') + (i + 1)}
-                            style={{
-                              width: 68,
-                              flexShrink: 0,
-                              color: status === '✓' ? '#92e2b7' : status === '✗' ? '#ffab89' : 'inherit',
-                            }}
-                            value={status}
-                            onChange={(e) => change(type + ' ' + e.target.value)}
-                          >
-                            {['✓', '✗', '?'].map((t) => (
-                              <option key={t}>{t}</option>
-                            ))}
-                          </select>
+                          {type === 'Hard Wax' ? (
+                            <select
+                              aria-label={(en ? 'Outcome ' : 'Результат ') + (i + 1)}
+                              style={{
+                                width: 68,
+                                flexShrink: 0,
+                                color:
+                                  status === '✓' ? '#92e2b7' : status === '✗' ? '#ffab89' : 'inherit',
+                              }}
+                              value={status}
+                              onChange={(e) => change(waxSlot(type, e.target.value))}
+                            >
+                              {['✓', '✗', '?'].map((t) => (
+                                <option key={t}>{t}</option>
+                              ))}
+                            </select>
+                          ) : (
+                            <span
+                              className="w-[68px] shrink-0 text-center text-[#92e2b7]"
+                              aria-label={(en ? 'Outcome ' : 'Результат ') + (i + 1)}
+                            >
+                              {status}
+                            </span>
+                          )}
                         </li>
                       )
                     })}

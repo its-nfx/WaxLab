@@ -153,7 +153,7 @@ const english: Record<string, string> = {
   'Есть Inferno или 4+ Super Critical Power': 'Has Inferno or 4+ Super Critical Power',
   'Convert Rate at Hive влияет на цену, но почти не меняет схему ваксинга.':
     'Convert Rate at Hive affects value but rarely changes the waxing strategy.',
-  '0–1 Honey at Hive и 2+ успеха Hard Wax': '0–1 Honey at Hive and 2+ Hard Wax successes',
+  '0–1 Honey at Hive и (2+ успеха Hard Wax или сработал Caustic Wax)': '0–1 Honey at Hive and (2+ Hard Wax successes or a successful Caustic Wax)',
   'При особой базе Swirled Wax меняет MD. Если пять Hard Wax не дали результата, используй Turpentine и повтори.':
     'Swirled Wax changes base MD. For the special base, use Turpentine and try again if five Hard Waxes give poor results.',
   'После Caustic Wax при 1–2 Honey at Hive и 5★ либо 3+ Honey at Hive с любым потенциалом гайд рекомендует Debug Wax.':

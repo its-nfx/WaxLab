@@ -103,7 +103,7 @@ const plans: Record<string, Step[]> = {
   ],
   'Charm Bracelet': target('Есть Melody'),
   'Demon Talisman': target('Есть Inferno или 4+ Super Critical Power'),
-  'Elf Cap': end('2+ Honey at Hive', '0–1 Honey at Hive и 2+ успеха Hard Wax'),
+  'Elf Cap': end('2+ Honey at Hive', '0–1 Honey at Hive и (2+ успеха Hard Wax или сработал Caustic Wax)'),
   'Festive Wreath': [
     [
       'Выбери схему',

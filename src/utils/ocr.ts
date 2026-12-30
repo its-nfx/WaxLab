@@ -3,6 +3,7 @@ import workerPath from 'tesseract.js/dist/worker.min.js?url'
 import core from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url'
 import model from '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz?url'
 import { guides } from '../data/beequips'
+import { waxSlot } from './recommend'
 export const names = [
   ...guides.map((g) => g.name),
   'Bottle Cap',
@@ -169,7 +170,10 @@ export async function scan(file: File): Promise<Scan> {
           ).data.text.trim()
     const raw = [title, stats, waxes].join('\n')
     const count = waxes.match(/Used\s*:?\s*([0-5])\b/i)?.[1] ?? countVisibleSlots(p, end)
-    const slots = Array.from({ length: Number(count) }, (_, i) => readWax(p, end, i))
+    const slots = Array.from({ length: Number(count) }, (_, i) => {
+      const slot = readWax(p, end, i)
+      return waxSlot(slot.slice(0, -2), slot.slice(-1))
+    })
     const clean = title.replace(/^[^a-z]+|[^a-z]+$/gi, '').trim()
     const name = names.find((n) => n.toLowerCase() === clean.toLowerCase()) || clean
     return { name, stars: String(stars), stats: cleanStats(stats), waxes: count, slots, raw }

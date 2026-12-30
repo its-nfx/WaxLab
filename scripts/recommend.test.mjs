@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { recommend, readBonuses } from '../src/utils/recommend.ts'
+import { recommend, readBonuses, waxSlot } from '../src/utils/recommend.ts'
 
 const elf = 'Elf Cap',
   tree = 'Beesmas Tree Hat',
@@ -36,12 +36,26 @@ test('Elf Cap counts successes, not attempts', () => {
   assert.equal(action(elf, [win, miss, miss, miss]), 'Discard')
   assert.equal(action(elf, [win, miss, '? ?']), 'Check the card')
 })
+test('only Hard Wax can show a failure on an existing item', () => {
+  for (const wax of ['Soft Wax', 'Caustic Wax', 'Swirled Wax', 'Debug Wax']) {
+    for (const mark of ['?', '✗', '✓']) assert.equal(waxSlot(wax, mark), wax + ' ✓')
+  }
+  assert.equal(waxSlot(hard, '✗'), miss)
+  assert.equal(waxSlot(hard), 'Hard Wax ?')
+  assert.equal(waxSlot('?', '✗'), miss)
+})
+test('Elf Cap rerolls a low bonus after Caustic', () => {
+  const slots = [waxSlot('Caustic Wax'), waxSlot('Soft Wax'), miss]
+  assert.equal(action(elf, slots, { hah: 0 }, 5), swirl)
+  assert.equal(action(elf, [...slots, swirl + ' ✓'], { hah: 1 }, 5), swirl)
+  assert.equal(action(elf, slots, { hah: 2 }, 5), hard)
+})
 test('Tree Hat only counts Caustic on the last decision', () => {
   const c = 'Caustic Wax ✓'
   assert.equal(action(tree, [miss, miss, c]), 'Discard or risk Caustic Wax')
   assert.equal(action(tree, [miss, miss, miss, c], { crah: 5.5 }), swirl)
   assert.equal(action(tree, [miss, miss, miss, c], { crah: 5.6 }), hard)
-  assert.equal(action(tree, [miss, miss, miss, 'Caustic Wax ?']), 'Check the card')
+  assert.equal(action(tree, [miss, miss, miss, 'Caustic Wax ?']), swirl)
   assert.equal(action(tree, [miss, miss, miss, miss]), 'Discard')
 })
 test('Whistle respects stops and potential thresholds', () => {

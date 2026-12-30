@@ -1,5 +1,12 @@
 import type { Scan } from './ocr'
 
+// A destroyed Beequip cannot appear in the inventory after a failed Caustic Wax.
+export function waxSlot(type: string, mark = '?') {
+  if (type === 'Hard Wax') return type + ' ' + mark
+  if (type === '?') return mark === '✗' ? 'Hard Wax ✗' : '? ' + mark
+  return type + ' ✓'
+}
+
 export const supported = ['Elf Cap', 'Whistle', 'Beesmas Tree Hat']
 export type Bonuses = { hah: number; crah: number; scp: number; bms: number; melody: boolean }
 
@@ -106,12 +113,18 @@ export function recommend(card: Card, stats: Bonuses, en: boolean) {
           ? 'You have 2+ Honey at Hive. Keep improving it.'
           : 'Уже есть 2+ Honey at Hive. Продолжай улучшать этот бонус.',
     )
-  const causticCounts = tree && next === 5
+  const causticCounts = !tree || next === 5
   const wins = slots.filter((s) => s === 'Hard Wax ✓').length
-  if (causticCounts && slots.includes('Caustic Wax ✓'))
+  if (causticCounts && slots.some((s) => s.startsWith('Caustic Wax ')))
     return tip(
       swirl,
-      en ? 'CRAH is below 5.6% and Caustic Wax succeeded.' : 'CRAH ниже 5,6%, но Caustic Wax сработал.',
+      tree
+        ? en
+          ? 'CRAH is below 5.6% and Caustic Wax succeeded.'
+          : 'CRAH ниже 5,6%, но Caustic Wax сработал.'
+        : en
+          ? 'Caustic Wax succeeded, but Honey at Hive is below 2. Reroll the seed with Swirled Wax.'
+          : 'Caustic Wax сработал, но Honey at Hive ниже 2. Используй Swirled Wax, чтобы сменить сид.',
     )
   if (wins >= 2)
     return tip(
