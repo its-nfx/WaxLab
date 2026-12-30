@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-const read=p=>fs.readFileSync('dist/'+p,'utf8')
+const read=p=>fs.readFileSync('dist/'+p,'utf8').replace(/<link rel="preload" as="image"[^>]*>/g,'')
 const uri=(p,t)=>'data:'+t+';base64,'+fs.readFileSync('dist/'+p).toString('base64')
 const html=read('index.html').replace(/<script[^>]+src="\/WaxLab\/([^"]+)"><\/script>/,(_,p)=>'<script type="module">'+read(p).replaceAll('</script','<\\/script').replace(/\.\/(wax|scarf-bee)\.webp/g,(_,n)=>uri(n+'.webp','image/webp'))+'</script>').replace(/<link[^>]+href="\/WaxLab\/([^"]+)">/,(_,p)=>'<style>'+read(p).replace(/\/WaxLab\/(assets\/[\w.-]+\.woff2)/g,(_,f)=>uri(f,'font/woff2'))+'</style>')
 if(html.includes('/WaxLab/')||!html.includes('Debug Wax')||html.match(/data:image/g)?.length!==2)throw Error('Check preview assets')

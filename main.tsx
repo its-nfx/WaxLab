@@ -20,7 +20,7 @@ function Basics({en}:{en:boolean}){
  const basics=en?englishBasics:russianBasics
  return <article className="guide">
  {basics.map(({title,text,columns,rows,star},index)=>
-  <details key={index} open={index===0}>
+  <details key={index}>
    <summary>{star&&<span className="text-green-400">☆ </span>}{waxText(title)}</summary>
    <div className="fold">
    {text?.map(line=><p key={line}>{waxText(line)}</p>)}
@@ -44,7 +44,7 @@ const cards=[
  <a className="btn primary" href="#Beequips">{copy.browse} <ArrowRight size={19}/></a>
  <a className="btn" href="#Analyzer"><Camera size={19}/> {copy.analyze}</a>
  </div></div>
- <img src="./scarf-bee.webp" alt={copy.illustration}/>
+ <img src="./scarf-bee.webp" width="1056" height="704" fetchPriority="high" alt={copy.illustration}/>
  </section>
  <h2>{copy.start}</h2>
  <div className="grid gap-4 md:grid-cols-3">{cards.map(({name,page,Icon})=>
