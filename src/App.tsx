@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ru } from './locales/ru'
 import { localize } from './locales/en'
+import { trackPage } from './utils/analytics'
 import Home from './pages/Home'
 import Basics from './pages/Basics'
 import Beequips from './pages/Beequips'
@@ -39,6 +40,8 @@ export default function App() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   const home = !pages.includes(page)
+  const route = home ? '' : page
+  useEffect(() => trackPage(route), [route])
   return (
     <>
       <header>
