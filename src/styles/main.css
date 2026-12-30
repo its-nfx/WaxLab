@@ -609,7 +609,8 @@ h2,
 }
 
 .reader {
-  max-width: 950px;
+  margin-top: 30px;
+  max-width: 860px;
 }
 .reader p {
   max-width: 670px;
@@ -641,4 +642,90 @@ h2,
 .reader pre {
   font-size: 14px;
   padding-top: 10px;
+}
+.wax-drop,
+.wax-panel {
+  display: grid;
+  gap: 16px;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 30px);
+  background: #192f28;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wax-drop {
+  justify-items: center;
+  text-align: center;
+  padding-block: 46px;
+  gap: 12px;
+  border: 1px dashed #527768;
+}
+.wax-panel {
+  max-width: 600px;
+}
+.wax-panel label,
+.wax-panel p {
+  margin: 0;
+}
+.wax-panel .btn {
+  padding: 12px 18px;
+}
+.wax-panel button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.edit-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  color: #bfd5cb;
+  padding: 7px 0;
+}
+.edit-card:hover {
+  color: #ffcb35;
+}
+.wax-track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 370px;
+}
+.wax-track li {
+  background: #10231f;
+  border-radius: 12px;
+  color: #89a59b;
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: 56px;
+}
+.wax-track li[aria-current] {
+  color: #ffcb35;
+  box-shadow: inset 0 0 0 2px #ffcb35;
+  background: #393a23;
+}
+.wax-track b {
+  position: absolute;
+  bottom: 0;
+  right: 3px;
+  text-shadow: 0 1px 3px #000;
+}
+.wax-decision {
+  border-top: 1px solid #ffffff20;
+  padding: 16px 0;
+}
+.wax-decision h2 {
+  margin: 0;
+  font-size: clamp(23px, 3vw, 32px);
+  line-height: 1.13;
+  color: #ffcb35;
+}
+.wax-panel details {
+  font-size: 15px;
+  padding: 5px 0;
+}
+.wax-panel summary {
+  width: fit-content;
 }

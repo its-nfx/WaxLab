@@ -77,6 +77,9 @@ test('Whistle respects stops and potential thresholds', () => {
   }
 })
 test('never advise a sixth wax or invent a plan', () => {
-  for (const name of [elf, tree, whistle]) assert.equal(action(name, Array(5).fill(win)), 'Stop waxing')
+  for (const name of [elf, tree, whistle]) assert.equal(action(name, Array(5).fill(win)), 'Below target')
+  assert.equal(action(tree, Array(5).fill(win), { crah: 6.1 }), 'Ideal CRAH roll')
+  assert.equal(action(elf, Array(5).fill(win), { hah: 2 }), 'Target reached')
+  assert.equal(action(whistle, Array(5).fill(win), { melody: true }), 'Target reached')
   assert.equal(action('Kazoo', []), undefined)
 })

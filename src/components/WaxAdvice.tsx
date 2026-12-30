@@ -1,27 +1,80 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { guides } from '../data/beequips'
 import { itemIcon } from '../utils/icons'
-import type { Scan } from '../utils/ocr'
+import { names, type Scan } from '../utils/ocr'
 import { readBonuses, recommend, supported } from '../utils/recommend'
+import { ArrowRight, Pencil, ImagePlus } from 'lucide-react'
 
-export default function WaxAdvice({ card, en }: { card: Scan; en: boolean }) {
-  const [stats, setStats] = useState(() => readBonuses(card.stats))
+function Slots({ card, highlight }: { card: Scan; highlight: boolean }) {
+  return (
+    <ol className="wax-track">
+      {Array.from({ length: 5 }, (_, i) => {
+        const slot = card.slots[i]
+        const type = slot?.slice(0, -2)
+        const mark = slot?.slice(-1)
+        return (
+          <li
+            key={i}
+            title={slot}
+            aria-current={
+              highlight && card.waxes !== '' && i === Number(card.waxes) ? 'step' : undefined
+            }
+          >
+            {type && type !== '?' ? (
+              <img src={itemIcon(type, 'waxes')} width="36" alt={type} />
+            ) : slot || !card.waxes ? (
+              '?'
+            ) : (
+              i + 1
+            )}
+            {slot && slot !== '? ?' && (
+              <b style={{ color: mark === '✗' ? '#ff9576' : mark === '✓' ? '#92e2b7' : 'inherit' }}>
+                {mark}
+              </b>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+type Props = {
+  card: Scan
+  en: boolean
+  preview: string
+  choose: () => void
+  reset: () => void
+  children: ReactNode
+}
+export default function WaxAdvice({ card, en, preview, choose, reset, children }: Props) {
+  const manual = !preview
+  const [mode, setMode] = useState<'check' | 'edit' | 'advice'>(manual ? 'edit' : 'check')
+  const [input, setInput] = useState(() => readBonuses(''))
+  const stats = manual ? input : readBonuses(card.stats)
+  const { name, stars, waxes } = card
+  const used = Number(waxes)
+  const final = used === 5
+  const editing = mode === 'edit'
+  const advice = mode === 'advice'
   const tip = recommend(card, stats, en)
-  if (!tip)
-    return (
-      <p className="text-sm">
-        {en ? 'Wax advice is available for ' : 'Рекомендации пока доступны для '}
-        {supported.join(', ')}.
-      </p>
-    )
-  const whistle = card.name === 'Whistle'
-  const used = Number(card.waxes)
-  const table = guides.find((g) => g.name === card.name)?.debug
-  const row = table?.rows[Math.max(0, Number(card.stars) - 3)]
+  const needsData = waxes === '' || tip?.needsData
+  const whistle = name === 'Whistle'
+  const tree = name === 'Beesmas Tree Hat'
+  const bonus = whistle
+    ? [stats.melody ? 'Melody' : '', stats.scp + '% SCP', stats.bms + '% BMS']
+        .filter(Boolean)
+        .join(' · ')
+    : tree
+      ? stats.crah + '% Convert Rate at Hive'
+      : stats.hah + '% Honey at Hive'
+  const table = guides.find((g) => g.name === name)?.debug
   const threshold =
-    card.waxes && used > 0 && used < 5 && !(whistle && stats.melody) ? row?.[used] : undefined
+    used > 0 && !final && !(whistle && stats.melody)
+      ? table?.rows[Math.max(0, Number(stars) - 3)]?.[used]
+      : undefined
   const score = whistle ? stats.scp + 2 * stats.bms : stats.hah
-  const wax = ['Hard Wax', 'Swirled Wax', 'Caustic Wax'].find((w) => tip.action.includes(w))
+  const wax = ['Hard Wax', 'Swirled Wax', 'Caustic Wax'].find((w) => tip?.action.includes(w))
   function field(key: 'hah' | 'crah' | 'scp' | 'bms', title: string) {
     return (
       <label>
@@ -30,81 +83,190 @@ export default function WaxAdvice({ card, en }: { card: Scan; en: boolean }) {
           type="number"
           min="0"
           step="any"
-          defaultValue={stats[key] || ''}
+          defaultValue={input[key] || ''}
           placeholder="0"
-          onChange={(e) => setStats({ ...stats, [key]: Math.max(0, e.target.valueAsNumber || 0) })}
+          onChange={(e) => setInput({ ...input, [key]: Math.max(0, e.target.valueAsNumber || 0) })}
         />
       </label>
     )
   }
+  const details = (
+    <div className="whitespace-pre-wrap break-words text-base text-[#c2d2c8]">{card.stats}</div>
+  )
   return (
-    <section className="rounded-2xl bg-[#192f28] p-5 min-w-0">
-      <div aria-live="polite">
-        <div className="text-sm font-bold text-[#aec6bb]">
-          {card.name} ·{' '}
-          {card.waxes && used < 5
-            ? en
-              ? `Wax ${used + 1} of 5`
-              : `Воск ${used + 1} из 5`
-            : en
-              ? 'Waxing'
-              : 'Ваксинг'}
-        </div>
-        <div className="flex items-center gap-2 my-2 text-xl font-bold text-[#ffcb35]">
-          {wax && <img width="34" alt="" src={itemIcon(wax, 'waxes')} />}
-          {tip.action}
-        </div>
-        <div>{tip.reason}</div>
-      </div>
-      <div className="border-t border-white/10 mt-4 pt-3 text-sm">
-        <div className="font-bold mb-1">
-          {en ? 'Target' : 'Цель'} ·{' '}
-          {whistle
-            ? 'Melody / 4+ SCP / 2+ SCP + BMS'
-            : card.name === 'Elf Cap'
-              ? '2+ Honey at Hive'
-              : en
-                ? '5.6%+ CRAH (ideally 6.1%+)'
-                : '5,6%+ CRAH (в идеале 6,1%+)'}
-        </div>
-        {en
-          ? 'Verify bonuses below. Missing values count as zero.'
-          : 'Проверь бонусы. Пропущенные значения считаются нулём.'}
-        {whistle ? (
-          <>
-            {field('scp', 'Super Critical Power (%)')}
-            {field('bms', 'Bee Movespeed · Hive Bonus (%)')}
-            <label className="flex gap-2">
-              <input
-                type="checkbox"
-                checked={stats.melody}
-                onChange={(e) => setStats({ ...stats, melody: e.target.checked })}
-              />{' '}
-              Melody
-            </label>
-          </>
-        ) : card.name === 'Elf Cap' ? (
-          field('hah', 'Honey at Hive (%)')
-        ) : (
-          field('crah', 'Convert Rate at Hive · Hive Bonus (%)')
-        )}
-        {threshold && (
-          <details>
-            <summary>{en ? 'When to use Debug Wax' : 'Когда использовать Debug Wax'}</summary>
-            <div className="mt-2">
-              {whistle ? 'SCP + 2 × BMS' : 'Honey at Hive'} = {score}. {en ? 'Threshold' : 'Порог'}{' '}
-              {threshold}.{' '}
-              {score >= parseFloat(threshold)
-                ? en
-                  ? 'Consider Debug Wax before continuing.'
-                  : 'Можно использовать Debug Wax вместо обычного воска.'
-                : en
-                  ? 'Below threshold.'
-                  : 'Порог пока не достигнут.'}
+    <div
+      className={
+        preview && !advice ? 'grid gap-5 md:grid-cols-[minmax(190px,280px)_1fr] items-start' : ''
+      }
+    >
+      {preview && !advice && (
+        <img
+          className="max-h-[560px] rounded-xl hidden md:block"
+          src={preview}
+          alt={en ? 'Original screenshot' : 'Исходный скриншот'}
+        />
+      )}
+      <section className="wax-panel">
+        <div className="flex items-center gap-3">
+          {names.includes(name) && name !== 'Lump Of Coal' && (
+            <img src={itemIcon(name)} width="52" alt="" />
+          )}
+          <div className="min-w-0 flex-1">
+            <strong className="text-xl break-words">{name || 'Beequip'}</strong>
+            <div className="text-[#ffcb35] tracking-wider" aria-label={stars + ' / 5'}>
+              {'★'.repeat(+stars)}
+              <span className="text-[#79988c]">{'☆'.repeat(5 - Number(stars))}</span>
             </div>
+          </div>
+          {!editing && (
+            <button className="edit-card" onClick={() => setMode('edit')}>
+              <Pencil size={15} />
+              {en ? 'Edit' : 'Исправить'}
+            </button>
+          )}
+        </div>
+        {!editing && (
+          <>
+            <Slots card={card} highlight={!advice || !!wax} />
+            {tip && <div className="text-[#b8d5c8] text-base">{bonus}</div>}
+          </>
+        )}
+        {editing ? (
+          <>
+            {children}
+            {manual && (
+              <div key={name}>
+                {whistle ? (
+                  <>
+                    {field('scp', 'Super Critical Power (%)')}
+                    {field('bms', 'Bee Movespeed (%)')}
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={input.melody}
+                        onChange={(e) => setInput({ ...input, melody: e.target.checked })}
+                      />{' '}
+                      Melody
+                    </label>
+                  </>
+                ) : tree ? (
+                  field('crah', 'Convert Rate at Hive (%)')
+                ) : (
+                  field('hah', 'Honey at Hive (%)')
+                )}
+              </div>
+            )}
+          </>
+        ) : advice && tip ? (
+          <div aria-live="polite">
+            <div className="wax-decision">
+              <div className="text-sm text-[#b8d5c8]">
+                {final
+                  ? en
+                    ? 'Final result · 5/5'
+                    : 'Итог · 5/5'
+                  : wax
+                    ? (en ? 'Next wax' : 'Следующий воск') + ' · ' + (used + 1) + '/5'
+                    : en
+                      ? 'Recommendation'
+                      : 'Рекомендация'}
+              </div>
+              <div className="flex items-center gap-3 my-2">
+                {wax && <img width="48" src={itemIcon(wax, 'waxes')} alt="" />}
+                <h2>{tip.action}</h2>
+              </div>
+              <div>{tip.reason}</div>
+            </div>
+            {threshold && (
+              <details>
+                <summary>{en ? 'When to use Debug Wax' : 'Когда использовать Debug Wax'}</summary>
+                {whistle ? 'SCP + 2 × BMS' : 'Honey at Hive'} = {score} · {en ? 'Threshold' : 'Порог'}{' '}
+                {threshold}.{' '}
+                {score >= parseFloat(threshold)
+                  ? en
+                    ? 'Consider Debug Wax.'
+                    : 'Можно рассмотреть Debug Wax.'
+                  : en
+                    ? 'Below threshold.'
+                    : 'Порог пока не достигнут.'}
+              </details>
+            )}
+            {card.stats &&
+              (final ? (
+                details
+              ) : (
+                <details>
+                  <summary>{en ? 'All stats' : 'Все статы'}</summary>
+                  {details}
+                </details>
+              ))}
+          </div>
+        ) : (
+          <>
+            {tip ? (
+              <div className="text-sm text-[#aec6bb]">
+                {en
+                  ? 'Check the stats and waxes. Missing bonuses count as zero.'
+                  : 'Проверь статы и воски. Пропущенные бонусы считаются нулём.'}
+              </div>
+            ) : (
+              <div>
+                {en ? 'Advice is available for ' : 'Советы пока доступны для '}
+                {supported.join(', ')}.
+              </div>
+            )}
+            {details}
+          </>
+        )}
+        {preview && !advice && (
+          <details className="md:hidden">
+            <summary>{en ? 'Screenshot' : 'Скриншот'}</summary>
+            <img src={preview} alt="" />
           </details>
         )}
-      </div>
-    </section>
+        {!advice && needsData && tip && <div className="text-[#ffdc81]">{tip.reason}</div>}
+        <div className="flex gap-3 flex-wrap items-center">
+          {advice || (!tip && !editing) ? (
+            <button className="btn primary" onClick={choose}>
+              <ImagePlus size={19} />
+              {final || !tip
+                ? en
+                  ? 'New screenshot'
+                  : 'Новый скриншот'
+                : en
+                  ? 'Next screenshot'
+                  : 'Следующий скриншот'}
+            </button>
+          ) : (
+            <button
+              className="btn primary"
+              disabled={editing && !!tip && needsData}
+              onClick={() => setMode(!tip ? 'check' : needsData ? 'edit' : 'advice')}
+            >
+              {editing
+                ? en
+                  ? 'Done'
+                  : 'Готово'
+                : needsData
+                  ? en
+                    ? 'Fill in details'
+                    : 'Уточнить данные'
+                  : en
+                    ? 'Looks good'
+                    : 'Всё верно'}
+              <ArrowRight size={18} />
+            </button>
+          )}
+          <button className="edit-card" onClick={reset}>
+            {en ? 'Start over' : 'Начать заново'}
+          </button>
+        </div>
+        {advice && (
+          <div className="text-sm text-[#aec6bb]">
+            {en ? 'Or paste with Ctrl+V' : 'Или вставь скрин через Ctrl+V'}
+          </div>
+        )}
+      </section>
+    </div>
   )
 }

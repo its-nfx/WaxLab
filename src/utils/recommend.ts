@@ -40,12 +40,34 @@ export function recommend(card: Card, stats: Bonuses, en: boolean) {
   const discard = en ? 'Discard' : 'Выбросить'
   const check = en ? 'Check the card' : 'Проверь карточку'
   function tip(action: string, reason: string) {
-    return { action, reason }
+    return { action, reason, needsData: action === check }
   }
   if (!supported.includes(name)) return null
   if (waxes === '')
     return tip(check, en ? 'Select how many waxes were used.' : 'Укажи, сколько восков использовано.')
-  if (next > 5) return tip(stop, en ? 'All five slots are used.' : 'Все пять слотов заняты.')
+  if (next > 5) {
+    const reached =
+      name === 'Whistle'
+        ? melody || scp >= 4 || (scp >= 2 && bms > 0)
+        : name === 'Elf Cap'
+          ? hah >= 2
+          : crah >= 5.6
+    const ideal = name === 'Beesmas Tree Hat' && crah >= 6.1
+    return tip(
+      ideal
+        ? en
+          ? 'Ideal CRAH roll'
+          : 'Отличный CRAH'
+        : reached
+          ? en
+            ? 'Target reached'
+            : 'Цель достигнута'
+          : en
+            ? 'Below target'
+            : 'Ниже цели',
+      en ? 'All five slots are used.' : 'Все пять слотов заняты.',
+    )
+  }
   if (name === 'Whistle') {
     if (melody || scp >= 4 || (scp >= 2 && bms > 0))
       return tip(
