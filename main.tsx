@@ -89,7 +89,7 @@ function App(){
   return ()=>window.removeEventListener('hashchange',change)
  },[])
  const home=!pages.includes(page)
- return <><header><a href="#" className="brand"><img src="./wax.webp" width="48" alt=""/>WaxLab</a>
+ return <><header><a href="#" className="brand"><img src="./wl.svg" width="48" height="48" alt=""/>WaxLab</a>
  <nav>{pages.map(p=><a key={p} aria-current={page===p?'page':undefined} href={'#'+p}>{label(p)}</a>)}</nav>
  <div className="languages" role="group" aria-label={en?'Language':'Язык'}>
   <button lang="ru" aria-label="Русский" aria-pressed={!en} onClick={()=>setEn(false)}>RU</button>
