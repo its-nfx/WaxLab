@@ -4,5 +4,5 @@ const icons: Record<string, string> = JSON.parse(
 )
 export function itemIcon(name: string, folder: 'beequips' | 'waxes' = 'beequips') {
   const key = slug(name)
-  return icons[key] || './' + folder + '/' + key + '.webp'
+  return icons[key] || './' + folder + '/' + key + (key === 'lump-of-coal' ? '.png' : '.webp')
 }

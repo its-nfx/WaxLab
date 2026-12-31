@@ -731,3 +731,23 @@ h2,
 .wax-panel summary {
   width: fit-content;
 }
+.wax-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  gap: 4px;
+  background: #10261f;
+  border: 1px solid #456158;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.wax-choice[aria-pressed='true'],
+.wax-choice:hover:not(:disabled) {
+  border-color: #ffcb35;
+  color: #ffcb35;
+}
+.wax-choice:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

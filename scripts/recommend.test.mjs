@@ -190,7 +190,7 @@ test('upgrade weights cover the catalogue and normalize per point', () => {
       assert.ok(Math.abs(values.reduce((a, b) => a + b, 0) - 1) < 1e-10, name)
     }
   }
-  assert.ok(Math.abs(pointOdds(weights.Pinecone, 5, false, [])[2] - 1/7)<1e-12)
+  assert.ok(Math.abs(pointOdds(weights.Pinecone, 5, false, [])[2] - 1 / 7) < 1e-12)
   assert.equal(pointOdds(weights.Pinecone, 5, false, [0, 1, 3])[2], 1)
   assert.equal(pointOdds(weights.Whistle, 5, false, [])[2], 0)
   assert.deepEqual(
@@ -205,4 +205,15 @@ test('upgrade weights cover the catalogue and normalize per point', () => {
     ),
     [0.2, 0.8],
   )
+})
+test('extra Hard Wax is optional only for four-point rerolls with a spare slot', () => {
+  const offer = (slots, name = 'Paper Angel', stats = '') =>
+    recommend({ name, slots, stats, stars: '1', waxes: String(slots.length) }, readBonuses(stats), true)
+      ?.tryHard
+  assert.ok(offer([win, win]))
+  assert.ok(offer([waxSlot('Caustic Wax'), miss], elf))
+  assert.ok(!offer([win, win, win]))
+  assert.ok(!offer([win, win, miss, miss]))
+  assert.ok(!offer([win, win], 'Paper Angel', '+1% Bee Ability Pollen'))
+  assert.ok(!offer([win, win], 'Lei'))
 })

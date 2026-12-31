@@ -69,24 +69,29 @@ function panel(image: ImageBitmap) {
     buttonWidth = 0,
     top = -1,
     bottom = 0
-  for (let y = 0; y < Math.min(image.height, w * 0.32); y++) {
+  for (let y = 0; y < Math.min(image.height, w * 0.75); y++) {
     let n = 0,
       left = w,
       last = 0
-    for (let x = Math.floor(w * 0.64); x < w; x++) {
+    for (let x = Math.floor(w * 0.55); x < w; x++) {
       const i = at(x, y)
       if (pixels[i] > 225 && pixels[i + 1] < 110 && pixels[i + 2] < 100) {
         n++
         left = Math.min(left, x)
         last = x
-        if (n > w * 0.02) right = Math.max(x, right)
       }
     }
     if (n > w * 0.035) {
+      right = Math.max(last, right)
       if (last - left + 1 <= w * 0.14) buttonWidth = Math.max(buttonWidth, last - left + 1)
       if (top < 0) top = y
       bottom = y
-    } else if (top >= 0) break
+    } else if (top >= 0) {
+      if (bottom - top >= w * 0.04) break
+      // Ignore small red inventory icons above the card.
+      top = -1
+      right = bottom = buttonWidth = 0
+    }
   }
   if (!right || bottom - top < w * 0.04) throw Error('Crop')
   const heightScale = (bottom - top + 1) / 31

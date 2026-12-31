@@ -89,6 +89,10 @@ type Card = Pick<Scan, 'name' | 'stars' | 'waxes' | 'slots'> & { stats?: string 
 const hard = 'Hard Wax',
   swirl = 'Swirled Wax'
 
+function reroll(reason: string, used: number, min: number, max: number) {
+  return { action: swirl, reason, needsData: false, tryHard: min === 4 && max === 4 && used < 4 }
+}
+
 export function recommend(card: Card, stats: Bonuses, en: boolean) {
   const { name, slots, waxes } = card
   const { hah, crah, scp, bms, melody } = stats
@@ -201,11 +205,13 @@ export function recommend(card: Card, stats: Bonuses, en: boolean) {
     )
   const { min, max } = waxPoints(slots)
   if (min >= 4)
-    return tip(
-      swirl,
+    return reroll(
       en
         ? 'You have 4+ points but the bonus is below target. Reroll the seed.'
         : 'Есть 4+ очка, но бонус ниже цели. Смени сид.',
+      slots.length,
+      min,
+      max,
     )
   if (slots.length !== next - 1 || max >= 4)
     return tip(
@@ -278,10 +284,12 @@ function otherAdvice(card: Card, stats: Bonuses, en: boolean) {
   const points = (low: string, label: string, high = S) =>
     min < 4 && max >= 4
       ? missing()
-      : tip(
-          min >= 4 ? high : low,
-          label + ' · ' + tr('Wax points', 'Очки воска') + ' ' + min + (min === max ? '' : '–' + max),
-        )
+      : min >= 4 && high === S
+        ? reroll(tr('Reroll for ', 'Смени сид ради ') + label, slots.length, min, max)
+        : tip(
+            min >= 4 ? high : low,
+            label + ' · ' + tr('Wax points', 'Очки воска') + ' ' + min + (min === max ? '' : '–' + max),
+          )
   const goal = (action: string, label: string) => tip(action, tr('Target · ', 'Цель · ') + label)
   const standard = (hit: boolean, label: string, last = discard) =>
     hit ? goal(H, label) : points(n === 5 ? last : H, label)

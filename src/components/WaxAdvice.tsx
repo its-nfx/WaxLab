@@ -53,9 +53,8 @@ type Props = {
 export default function WaxAdvice({ card, en, preview, choose, reset, children }: Props) {
   const manual = !preview
   const [mode, setMode] = useState<'check' | 'edit' | 'advice'>(manual ? 'edit' : 'check')
-  const [input, setInput] = useState(() => readBonuses(''))
   const simple = ['Whistle', 'Elf Cap', 'Beesmas Tree Hat'].includes(card.name)
-  const stats = manual && simple ? input : readBonuses(card.stats)
+  const stats = readBonuses(card.stats)
   const { name, stars, waxes } = card
   const used = Number(waxes)
   const final = used === 5
@@ -81,21 +80,6 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
       : undefined
   const score = whistle ? stats.scp + 2 * stats.bms : stats.hah
   const wax = tip?.action.match(/(?:Hard|Swirled|Caustic|Soft|Debug) Wax/)?.[0]
-  function field(key: 'hah' | 'crah' | 'scp' | 'bms', title: string) {
-    return (
-      <label>
-        {title}
-        <input
-          type="number"
-          min="0"
-          step="any"
-          defaultValue={input[key] || ''}
-          placeholder="0"
-          onChange={(e) => setInput({ ...input, [key]: Math.max(0, e.target.valueAsNumber || 0) })}
-        />
-      </label>
-    )
-  }
   const details = (
     <div className="whitespace-pre-wrap break-words text-base text-[#c2d2c8]">{card.stats}</div>
   )
@@ -114,9 +98,7 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
       )}
       <section className="wax-panel">
         <div className="flex items-center gap-3">
-          {names.includes(name) && name !== 'Lump Of Coal' && (
-            <img src={itemIcon(name)} width="52" alt="" />
-          )}
+          {names.includes(name) && <img src={itemIcon(name)} width="52" alt="" />}
           <div className="min-w-0 flex-1">
             <strong className="text-xl break-words">{name || 'Beequip'}</strong>
             <div className="text-[#ffcb35] tracking-wider" aria-label={stars + ' / 5'}>
@@ -134,7 +116,7 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
         {!editing && (
           <>
             <Slots card={card} highlight={!advice || !!wax} />
-            {waxes !== '' && (
+            {waxes !== '' && !card.slots.includes('? ?') && (
               <div className="text-sm text-[#ffdc81]">
                 {en ? 'Wax points' : 'Очки воска'} · {min}
                 {min !== max && '–' + max}
@@ -144,31 +126,7 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
           </>
         )}
         {editing ? (
-          <>
-            {children}
-            {manual && simple && (
-              <div key={name}>
-                {whistle ? (
-                  <>
-                    {field('scp', 'Super Critical Power (%)')}
-                    {field('bms', 'Bee Movespeed (%)')}
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={input.melody}
-                        onChange={(e) => setInput({ ...input, melody: e.target.checked })}
-                      />{' '}
-                      Melody
-                    </label>
-                  </>
-                ) : tree ? (
-                  field('crah', 'Convert Rate at Hive (%)')
-                ) : (
-                  field('hah', 'Honey at Hive (%)')
-                )}
-              </div>
-            )}
-          </>
+          children
         ) : advice && tip ? (
           <div aria-live="polite">
             <div className="wax-decision">
@@ -188,6 +146,21 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
                 <h2>{tip.action}</h2>
               </div>
               <div>{tip.reason}</div>
+              {'tryHard' in tip && tip.tryHard === true && (
+                <div className="flex items-center gap-3 mt-4 rounded-xl bg-[#10261f] p-3 text-base">
+                  <img width="36" src={itemIcon('Hard Wax', 'waxes')} alt="" />
+                  <div>
+                    <strong className="text-[#ffdc81]">
+                      {en ? 'Alternative · Hard Wax' : 'Альтернатива · Hard Wax'}
+                    </strong>
+                    <div>
+                      {en
+                        ? '60% chance to reach 6 points. Otherwise you spend a slot and stay at 4. You can still reroll afterward.'
+                        : '60% шанс набрать 6 очков. При неудаче потратишь слот и останешься с 4 очками. Сменить сид можно и потом.'}
+                    </div>
+                  </div>
+                </div>
+              )}
               {guide?.star &&
                 name !== 'Beret' &&
                 tip.action === 'Hard Wax' &&
@@ -272,15 +245,19 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
         {!advice && needsData && tip && <div className="text-[#ffdc81]">{tip.reason}</div>}
         <div className="flex gap-3 flex-wrap items-center">
           {advice || (!tip && !editing) ? (
-            <button className="btn primary" onClick={choose}>
-              <ImagePlus size={19} />
-              {final || !tip
+            <button className="btn primary" onClick={manual ? () => setMode('edit') : choose}>
+              {!manual && <ImagePlus size={19} />}
+              {manual
                 ? en
-                  ? 'New screenshot'
-                  : 'Новый скриншот'
-                : en
-                  ? 'Next screenshot'
-                  : 'Следующий скриншот'}
+                  ? 'Update stats'
+                  : 'Обновить данные'
+                : final || !tip
+                  ? en
+                    ? 'New screenshot'
+                    : 'Новый скриншот'
+                  : en
+                    ? 'Next screenshot'
+                    : 'Следующий скриншот'}
             </button>
           ) : (
             <button

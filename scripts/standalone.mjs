@@ -39,6 +39,7 @@ if (
 const icons = {}
 for (const dir of ['beequips', 'waxes']) {
   for (const file of fs.readdirSync('dist/' + dir)) {
+    if (file.endsWith('.png')) icons[file.slice(0, -4)] = uri(dir + '/' + file, 'image/png')
     if (file.endsWith('.webp')) icons[file.slice(0, -5)] = uri(dir + '/' + file, 'image/webp')
   }
 }
