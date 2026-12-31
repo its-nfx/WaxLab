@@ -29,7 +29,7 @@ test('parse totals and distinguish bee stats from hive bonuses', () => {
   )
 })
 test('Elf Cap counts successes, not attempts', () => {
-  assert.equal(action(elf, [win, win]), hard)
+  assert.equal(action(elf, [win, win]), swirl)
   assert.equal(action(elf, [win, miss, miss]), hard)
   assert.equal(action(elf, [win, win, miss]), swirl)
   assert.equal(action(elf, [win, win, miss, miss], { hah: 2 }), hard)
@@ -148,4 +148,34 @@ test('item rules use totals, bases, abilities and mixed wax points', () => {
       name,
     )
   }
+})
+
+test('use the point threshold even before slot four, only for point-based routes', () => {
+  const c = waxSlot('Caustic Wax')
+  for (const name of [
+    elf,
+    tree,
+    'Single Mitten',
+    'Toy Drum',
+    'Toy Horn',
+    'Bubble Light',
+    'Snowglobe',
+    'Paper Angel',
+    'Peppermint Antennas',
+    'Poinsettia',
+    'Icicles',
+    'Sweatband',
+  ]) {
+    for (const slots of [[c], [c, miss], [c, miss, win], [win, win], [waxSlot('Debug Wax')]]) {
+      assert.equal(action(name, slots, {}, 4), swirl, name + ' ' + slots)
+    }
+    assert.equal(action(name, [win, miss], {}, 4), hard, name)
+    assert.equal(action(name, [win, 'Hard Wax ?'], {}, 4), 'Check the card', name)
+  }
+  const decide = (name, stats) =>
+    recommend({ name, stars: '4', slots: [c, miss], waxes: '2', stats }, readBonuses(stats), true).action
+  assert.equal(decide('Single Mitten', '[Hive Bonus] +4% Red Pollen'), hard)
+  assert.equal(decide('Single Mitten', '[Hive Bonus] +3% Red Pollen'), swirl)
+  assert.equal(decide('Snow Tiara', ''), hard)
+  assert.equal(decide('Pinecone', '+15% Pine Tree Field Capacity'), 'Swirled Wax / Hard Wax')
 })

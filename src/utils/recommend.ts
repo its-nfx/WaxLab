@@ -188,13 +188,6 @@ export function recommend(card: Card, stats: Bonuses, en: boolean) {
     )
   }
   const tree = name === 'Beesmas Tree Hat'
-  if (next <= 3)
-    return tip(
-      hard,
-      en
-        ? 'Use Hard Wax for each of the first three slots.'
-        : 'На первые три слота используй Hard Wax независимо от успехов.',
-    )
   if (tree ? crah >= 5.6 : hah >= 2)
     return tip(
       hard,
@@ -220,6 +213,13 @@ export function recommend(card: Card, stats: Bonuses, en: boolean) {
       en
         ? 'Fill in missing wax types and outcomes to choose the next wax.'
         : 'Уточни типы воска и отметки ✓/✗, от них зависит выбор.',
+    )
+  if (next <= 3)
+    return tip(
+      hard,
+      en
+        ? 'Below 4 points. Use Hard Wax to build points.'
+        : 'Пока меньше 4 очков. Используй Hard Wax, чтобы набрать очки.',
     )
   if (next === 4 && tree)
     return tip(
@@ -280,14 +280,11 @@ function otherAdvice(card: Card, stats: Bonuses, en: boolean) {
       ? missing()
       : tip(
           min >= 4 ? high : low,
-          label +
-            ' · ' +
-            tr(min >= 4 ? '4+ points' : 'Under 4 points', min >= 4 ? '4+ очка' : 'Меньше 4 очков'),
+          label + ' · ' + tr('Wax points', 'Очки воска') + ' ' + min + (min === max ? '' : '–' + max),
         )
   const goal = (action: string, label: string) => tip(action, tr('Target · ', 'Цель · ') + label)
-  const three = (label: string) => goal(H, label)
   const standard = (hit: boolean, label: string, last = discard) =>
-    n <= 3 ? three(label) : hit ? goal(H, label) : points(n === 5 ? last : H, label)
+    hit ? goal(H, label) : points(n === 5 ? last : H, label)
   const hunt = (hit: boolean, label: string, success = stop) =>
     goal(hit ? success : n === 1 ? C : S, label)
   const { hah, scp, bms, melody } = stats
@@ -416,7 +413,7 @@ function otherAdvice(card: Card, stats: Bonuses, en: boolean) {
             'Проверь базу. Схема рассчитана на 14+ Pine Tree Capacity.',
           ),
         )
-      if (n >= 4 && stat(cap) === 15)
+      if (stat(cap) === 15)
         return points(
           H,
           tr(
@@ -441,7 +438,6 @@ function otherAdvice(card: Card, stats: Bonuses, en: boolean) {
     }
     case 'Poinsettia': {
       const score = red + stat(/Bee Gather Pollen/i) / 1.5
-      if (n <= 3) return three('Red Pollen')
       if (score <= 4) return points(n === 5 ? discard : H, 'Red Pollen ≤ 4')
       return goal(n === 5 && score < 6 ? discard : H, n === 5 ? '6+ Red Pollen' : '5+ Red Pollen')
     }
@@ -465,17 +461,7 @@ function otherAdvice(card: Card, stats: Bonuses, en: boolean) {
       )
     }
     case 'Single Mitten':
-      if (n <= 3 || red >= 4) return goal(H, '4+ Red Pollen')
-      if (n === 4)
-        return points(
-          H,
-          tr(
-            'Swirl only if Red Pollen improved at least twice.',
-            'Меняй сид только если Red Pollen вырос минимум дважды.',
-          ),
-          S + ' / ' + H,
-        )
-      return points(H, 'Red Pollen ≤ 3')
+      return standard(red >= 4, '4+ Red Pollen', H)
     case 'Snowglobe':
       return n === 5 && ar ? unclear() : standard(ar > 0, 'Ability Rate', H)
     case 'Snow Tiara':

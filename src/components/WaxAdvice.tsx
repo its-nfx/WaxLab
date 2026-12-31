@@ -79,9 +79,7 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
       ? table?.rows[Math.max(0, Number(stars) - 3)]?.[used]
       : undefined
   const score = whistle ? stats.scp + 2 * stats.bms : stats.hah
-  const wax = ['Hard Wax', 'Swirled Wax', 'Caustic Wax', 'Soft Wax', 'Debug Wax'].find((w) =>
-    tip?.action.includes(w),
-  )
+  const wax = tip?.action.match(/(?:Hard|Swirled|Caustic|Soft|Debug) Wax/)?.[0]
   function field(key: 'hah' | 'crah' | 'scp' | 'bms', title: string) {
     return (
       <label>

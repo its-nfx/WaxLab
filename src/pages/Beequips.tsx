@@ -165,8 +165,8 @@ export default function Beequips({ en }: { en: boolean }) {
       </div>
       <p className="how">
         {en
-          ? 'Find your next wax slot. Match your stats to a condition and follow the instruction below it. Two Hard Wax successes mean 4 points. Soft gives 1, successful Hard gives 2, Caustic or Debug gives 4. Swirled rerolls the seed.'
-          : 'Выбери номер следующего воска. Найди своё условие и следуй подсказке под ним. Два успеха Hard Wax означают 4 очка. Soft даёт 1, успешный Hard — 2, Caustic или Debug — 4. Swirled меняет сид.'}
+          ? 'Find your next wax slot. Match your stats to a condition and follow the instruction below it. If a plan starts with three Hard Waxes and uses a two-success threshold, check the fourth-slot conditions as soon as you reach 4 points. Soft gives 1, successful Hard gives 2, Caustic or Debug gives 4. Swirled rerolls the seed.'
+          : 'Выбери номер следующего воска. Найди своё условие и следуй подсказке под ним. Если схема начинается с трёх Hard Wax и требует двух успехов, проверяй условия четвёртого слота сразу при 4 очках. Soft даёт 1, успешный Hard — 2, Caustic или Debug — 4. Swirled меняет сид.'}
       </p>
       {list.map((item) => (
         <Entry key={item.name} item={item} en={en} />

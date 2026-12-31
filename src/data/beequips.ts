@@ -212,7 +212,7 @@ const plans: Record<string, Step[]> = {
   ],
   'Single Mitten': [
     three,
-    ['4-й воск', ['Red Pollen ≤ 3, стат улучшен 2+ раза и Hard Wax сработал 2+ раза', S], ['Иначе', H]],
+    ['4-й воск', ['Red Pollen ≤ 3 и 2+ успеха Hard Wax', S], ['Иначе', H]],
     ['5-й воск', ['Red Pollen ≤ 3 и 2+ успеха Hard Wax', S], ['Иначе', H]],
   ],
   'Smiley Sticker': target('Есть Honey Mark', 'Только Hard Wax'),
