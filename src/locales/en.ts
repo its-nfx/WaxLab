@@ -7,6 +7,7 @@ const english: Record<string, string> = {
   Биквипы: 'Beequips',
   Анализатор: 'Analyzer',
   Цены: 'Values',
+  'О сайте': 'About',
   'Что покупать': 'Buying basics',
   'Как ваксить': 'Waxing guides',
   'Цены на рынке': 'Market values',

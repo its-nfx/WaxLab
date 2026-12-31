@@ -1,5 +1,11 @@
 export const ru = {
-  pages: { Basics: 'Основы', Beequips: 'Биквипы', Analyzer: 'Анализатор', Values: 'Цены' },
+  pages: {
+    Basics: 'Основы',
+    Beequips: 'Биквипы',
+    Analyzer: 'Анализатор',
+    Values: 'Цены',
+    About: 'О сайте',
+  },
   cards: ['Что покупать', 'Как ваксить', 'Цены на рынке'],
   heading: ['Гайд по', 'биквипам'],
   intro: 'Как выбрать биквип в Bee Swarm Simulator, какой воск использовать и сколько стоит результат.',

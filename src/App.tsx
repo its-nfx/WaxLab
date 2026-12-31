@@ -7,6 +7,7 @@ import Basics from './pages/Basics'
 import Beequips from './pages/Beequips'
 import Analyzer from './pages/Analyzer'
 import Values from './pages/Values'
+import About from './pages/About'
 const english = localize(ru)
 function initialLanguage() {
   try {
@@ -72,7 +73,9 @@ export default function App() {
           <section className="py-16">
             <a href="#">← WaxLab</a>
             <h1 className="mt-6">{label(page)}</h1>
-            {page === 'Analyzer' ? (
+            {page === 'About' ? (
+              <About en={en} />
+            ) : page === 'Analyzer' ? (
               <Analyzer copy={copy} en={en} />
             ) : page === 'Basics' ? (
               <Basics en={en} />

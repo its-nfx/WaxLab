@@ -498,6 +498,8 @@ h2,
     gap: 14px;
   }
   header nav {
+    flex-wrap: wrap;
+    gap: 10px 16px;
     grid-row: 2;
     grid-column: 1/-1;
     justify-content: space-between;
