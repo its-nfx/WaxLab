@@ -48,13 +48,13 @@ const plans: Record<string, Step[]> = {
     [
       '4-й воск',
       ['CRAH ≥ 5,6%', H],
-      ['CRAH < 5,6% и 2+ успеха Hard Wax', S],
+      ['CRAH < 5,6% и 4+ очка', S],
       ['Иначе', 'Выбросить или рискнуть с Caustic Wax'],
     ],
     [
       '5-й воск',
       ['CRAH ≥ 5,6%', H],
-      ['CRAH < 5,6% и (2+ успеха Hard Wax или сработал Caustic Wax)', S],
+      ['CRAH < 5,6% и 4+ очка', S],
       ['Иначе', discard],
     ],
   ],
@@ -103,7 +103,7 @@ const plans: Record<string, Step[]> = {
   ],
   'Charm Bracelet': target('Есть Melody'),
   'Demon Talisman': target('Есть Inferno или 4+ Super Critical Power'),
-  'Elf Cap': end('2+ Honey at Hive', '0–1 Honey at Hive и (2+ успеха Hard Wax или сработал Caustic Wax)'),
+  'Elf Cap': end('2+ Honey at Hive', '0–1 Honey at Hive и 4+ очка'),
   'Festive Wreath': [
     [
       'Выбери схему',

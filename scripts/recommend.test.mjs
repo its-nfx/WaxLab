@@ -50,9 +50,9 @@ test('Elf Cap rerolls a low bonus after Caustic', () => {
   assert.equal(action(elf, [...slots, swirl + ' ✓'], { hah: 1 }, 5), swirl)
   assert.equal(action(elf, slots, { hah: 2 }, 5), hard)
 })
-test('Tree Hat only counts Caustic on the last decision', () => {
+test('Tree Hat counts Caustic on either decision', () => {
   const c = 'Caustic Wax ✓'
-  assert.equal(action(tree, [miss, miss, c]), 'Discard or risk Caustic Wax')
+  assert.equal(action(tree, [miss, miss, c]), swirl)
   assert.equal(action(tree, [miss, miss, miss, c], { crah: 5.5 }), swirl)
   assert.equal(action(tree, [miss, miss, miss, c], { crah: 5.6 }), hard)
   assert.equal(action(tree, [miss, miss, miss, 'Caustic Wax ?']), swirl)
@@ -81,5 +81,71 @@ test('never advise a sixth wax or invent a plan', () => {
   assert.equal(action(tree, Array(5).fill(win), { crah: 6.1 }), 'Ideal CRAH roll')
   assert.equal(action(elf, Array(5).fill(win), { hah: 2 }), 'Target reached')
   assert.equal(action(whistle, Array(5).fill(win), { melody: true }), 'Target reached')
-  assert.equal(action('Kazoo', []), undefined)
+  assert.equal(action('Unknown', []), undefined)
+})
+
+test('equivalent mixed wax histories reach the four point threshold', () => {
+  const soft = waxSlot('Soft Wax')
+  for (const name of [tree, elf]) {
+    for (const slots of [
+      [win, soft, soft],
+      [win, win, miss],
+      [waxSlot('Debug Wax'), miss, miss],
+      [soft, soft, soft, soft],
+    ])
+      assert.equal(action(name, slots), swirl)
+    assert.equal(action(name, [soft, soft, soft, swirl + ' ✓']), 'Discard')
+    assert.equal(action(name, [soft, soft, 'Hard Wax ?']), 'Check the card')
+    assert.equal(action(name, [win, soft, miss]), name === elf ? hard : 'Discard or risk Caustic Wax')
+  }
+})
+import { guides } from '../src/data/beequips.ts'
+import { supported } from '../src/utils/recommend.ts'
+
+test('all guide items return advice for every slot and both languages', () => {
+  for (const { name } of guides) {
+    assert.ok(supported.includes(name), name)
+    for (const en of [true, false])
+      for (const stars of ['0', '3', '4', '5'])
+        for (let i = 0; i <= 5; i++) {
+          const slots = Array(i).fill(win)
+          const tip = recommend({ name, slots, stars, waxes: String(i), stats: '' }, readBonuses(''), en)
+          assert.ok(tip?.reason && tip.action, name + ' ' + i)
+          if (i === 5) assert.doesNotMatch(tip.action, /Wax$/)
+        }
+  }
+})
+
+test('item rules use totals, bases, abilities and mixed wax points', () => {
+  const mixed = [win, 'Soft Wax ✓', 'Soft Wax ✓']
+  const cases = [
+    ['Toy Drum', '+2% Bee Ability Pollen (0+2)', mixed, hard],
+    ['Toy Drum', '+2% Ability Pollen', mixed, swirl],
+    ['Paperclip', '+3% Ability Token Lifespan', [win], hard],
+    ['Bandage', '+1 Bee Attack', [win], swirl],
+    ['Bandage', '[Hive Bonus] +1 Bee Attack', [win], 'Stop waxing'],
+    ['Charm Bracelet', '+Ability: Melody', [win], 'Stop waxing'],
+    ['Bang Snap', '+Ability: Blue Bomb+\n+Ability: Red Bomb', [win], 'Soft Wax'],
+    ['Bang Snap', '+Ability: Blue Bomb+\n+Ability: Blue Bomb', [win], hard],
+    ['Kazoo', '+1% Critical Power\n+1% Super Critical Power', [win], hard],
+    ['Festive Wreath', '+10% Mark Duration (8+2)\n+1% Ability Rate', [], hard],
+    ['Snow Tiara', '+4,4% Blue Field Capacity', mixed, swirl],
+    ['Single Mitten', '+9 Gather Amount', [win, miss], hard],
+    ['Pink Shades', '+1% Super Critical Chance\n+2% Super Critical Power', [win], hard],
+    ['Candy Ring', '+4% Honey at Hive', [], 'Check the guide'],
+    ['Sweatband', '+22% White Gather Amount\n+1% White Pollen', mixed, hard],
+    ['Bead Lizard', '+Ability: Token Link', [win], hard],
+    ['Toy Horn', '', [miss, miss, '? ?'], 'Check the card'],
+  ]
+  for (const [name, stats, slots, expected] of cases) {
+    assert.equal(
+      recommend(
+        { name, stars: '4', stats, slots, waxes: String(slots.length) },
+        readBonuses(stats),
+        true,
+      )?.action,
+      expected,
+      name,
+    )
+  }
 })

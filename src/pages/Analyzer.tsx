@@ -62,6 +62,18 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
         if (e.dataTransfer.files[0]?.type.startsWith('image/')) setFile(e.dataTransfer.files[0])
       }}
     >
+      <aside className="mb-5 rounded-xl border border-[#ffcb3544] bg-[#ffcb350a] px-4 py-3 text-base">
+        <strong className="text-[#ffcb35]">
+          {en ? 'Very early version. ' : 'Очень ранняя версия. '}
+        </strong>
+        {en
+          ? 'Recommendations can often be wrong. Before using wax, check the '
+          : 'Анализатор может часто ошибаться. Перед ваксингом лучше свериться с '}
+        <a className="underline" href="#Beequips">
+          {en ? 'Beequip guide' : 'гайдом по биквипам'}
+        </a>
+        .
+      </aside>
       <input
         hidden
         ref={input}
@@ -96,7 +108,14 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
               <select
                 value={result.name}
                 onChange={(e) =>
-                  update({ ...result, name: e.target.value, waxes: '0', slots: [], stars: '0' })
+                  update({
+                    ...result,
+                    name: e.target.value,
+                    stats: '',
+                    waxes: '0',
+                    slots: [],
+                    stars: '0',
+                  })
                 }
               >
                 {supported.map((name) => (
@@ -119,10 +138,15 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
               ))}
             </select>
           </label>
-          {file && (
+          {(file || !['Whistle', 'Elf Cap', 'Beesmas Tree Hat'].includes(result.name)) && (
             <label>
               {en ? 'Stats and abilities' : 'Статы и способности'}
               <textarea
+                placeholder={
+                  en
+                    ? 'One English stat per line, e.g. +2% Bee Ability Pollen'
+                    : 'По одному стату на английском в строке, например +2% Bee Ability Pollen'
+                }
                 rows={Math.min(14, Math.max(6, result.stats.split('\n').length))}
                 value={result.stats}
                 onChange={(e) => update({ ...result, stats: e.target.value })}
@@ -259,18 +283,21 @@ export default function Analyzer({ copy, en }: Copy & { en: boolean }) {
             <div className="text-sm mb-2">
               {en ? 'Try wax advice without a screenshot' : 'Проверить схему без скриншота'}
             </div>
-            <div className="flex flex-wrap gap-2">
+            <select
+              className="max-w-sm"
+              aria-label="Beequip"
+              value=""
+              onChange={(e) =>
+                update({ name: e.target.value, stars: '0', stats: '', slots: [], waxes: '0', raw: '' })
+              }
+            >
+              <option disabled value="">
+                {en ? 'Choose a Beequip' : 'Выбери биквип'}
+              </option>
               {supported.map((name) => (
-                <button
-                  key={name}
-                  className="btn"
-                  onClick={() => update({ name, stars: '0', stats: '', slots: [], waxes: '0', raw: '' })}
-                >
-                  <img width="28" alt="" src={itemIcon(name)} />
-                  {name}
-                </button>
+                <option key={name}>{name}</option>
               ))}
-            </div>
+            </select>
           </div>
         </>
       )}

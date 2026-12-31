@@ -1,9 +1,7 @@
 const english: Record<string, string> = {
   'Цель — бонус улья Convert Rate at Hive (CRAH) от 5,6%, в идеале от 6,1%. Caustic Wax не открывает уникальных статов. Рискуй только ради особенно высокого CRAH, если шапку легко заменить.':
     'Aim for a Convert Rate at Hive (CRAH) hive bonus of 5.6% or higher, ideally 6.1%+. Caustic Wax unlocks no exclusive stats. Only risk it for an exceptional CRAH roll on a hat you can easily replace.',
-  'CRAH < 5,6% и 2+ успеха Hard Wax': 'CRAH < 5.6% and 2+ Hard Wax successes',
-  'CRAH < 5,6% и (2+ успеха Hard Wax или сработал Caustic Wax)':
-    'CRAH < 5.6% and (2+ Hard Wax successes or a successful Caustic Wax)',
+  'CRAH < 5,6% и 4+ очка': 'CRAH < 5.6% and 4+ points',
   'Выбросить или рискнуть с Caustic Wax': 'Discard or risk Caustic Wax',
   Основы: 'Basics',
   Биквипы: 'Beequips',
@@ -153,7 +151,7 @@ const english: Record<string, string> = {
   'Есть Inferno или 4+ Super Critical Power': 'Has Inferno or 4+ Super Critical Power',
   'Convert Rate at Hive влияет на цену, но почти не меняет схему ваксинга.':
     'Convert Rate at Hive affects value but rarely changes the waxing strategy.',
-  '0–1 Honey at Hive и (2+ успеха Hard Wax или сработал Caustic Wax)': '0–1 Honey at Hive and (2+ Hard Wax successes or a successful Caustic Wax)',
+  '0–1 Honey at Hive и 4+ очка': '0–1 Honey at Hive and 4+ points',
   'При особой базе Swirled Wax меняет MD. Если пять Hard Wax не дали результата, используй Turpentine и повтори.':
     'Swirled Wax changes base MD. For the special base, use Turpentine and try again if five Hard Waxes give poor results.',
   'После Caustic Wax при 1–2 Honey at Hive и 5★ либо 3+ Honey at Hive с любым потенциалом гайд рекомендует Debug Wax.':

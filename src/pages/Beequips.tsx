@@ -6,14 +6,15 @@ import { waxText } from '../components/WaxText'
 import { itemIcon, slug } from '../utils/icons'
 import { localize } from '../locales/en'
 const englishGuides = localize(guides)
-function Entry({ item, en }: { item: Guide; en: boolean }) {
+export function Entry({ item, en, inline }: { item: Guide; en: boolean; inline?: boolean }) {
   const { name, star, steps, debug, note, advanced } = item
   return (
     <details name="beequip">
       <summary>
         <img width="58" height="58" alt="" src={itemIcon(name)} />
         <span>
-          {name} {star && <span className="text-green-400">☆</span>}
+          {inline ? (en ? 'Open guide' : 'Открыть гайд') : name}{' '}
+          {star && <span className="text-green-400">☆</span>}
         </span>
       </summary>
       <div className="fold">
@@ -164,8 +165,8 @@ export default function Beequips({ en }: { en: boolean }) {
       </div>
       <p className="how">
         {en
-          ? 'Find your next wax slot. Match your stats to a condition and follow the instruction below it. Only count successful waxes where specified.'
-          : 'Выбери номер следующего воска. Найди своё условие и следуй подсказке под ним. Считай только успешные применения, когда в условии указаны успехи.'}
+          ? 'Find your next wax slot. Match your stats to a condition and follow the instruction below it. Two Hard Wax successes mean 4 points. Soft gives 1, successful Hard gives 2, Caustic or Debug gives 4. Swirled rerolls the seed.'
+          : 'Выбери номер следующего воска. Найди своё условие и следуй подсказке под ним. Два успеха Hard Wax означают 4 очка. Soft даёт 1, успешный Hard — 2, Caustic или Debug — 4. Swirled меняет сид.'}
       </p>
       {list.map((item) => (
         <Entry key={item.name} item={item} en={en} />

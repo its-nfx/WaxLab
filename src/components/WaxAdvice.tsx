@@ -1,8 +1,10 @@
+import { Entry } from '../pages/Beequips'
+import { localize } from '../locales/en'
 import { useState, type ReactNode } from 'react'
 import { guides } from '../data/beequips'
 import { itemIcon } from '../utils/icons'
 import { names, type Scan } from '../utils/ocr'
-import { readBonuses, recommend, supported } from '../utils/recommend'
+import { readBonuses, recommend, waxPoints } from '../utils/recommend'
 import { ArrowRight, Pencil, ImagePlus } from 'lucide-react'
 
 function Slots({ card, highlight }: { card: Scan; highlight: boolean }) {
@@ -51,7 +53,8 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
   const manual = !preview
   const [mode, setMode] = useState<'check' | 'edit' | 'advice'>(manual ? 'edit' : 'check')
   const [input, setInput] = useState(() => readBonuses(''))
-  const stats = manual ? input : readBonuses(card.stats)
+  const simple = ['Whistle', 'Elf Cap', 'Beesmas Tree Hat'].includes(card.name)
+  const stats = manual && simple ? input : readBonuses(card.stats)
   const { name, stars, waxes } = card
   const used = Number(waxes)
   const final = used === 5
@@ -68,13 +71,17 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
     : tree
       ? stats.crah + '% Convert Rate at Hive'
       : stats.hah + '% Honey at Hive'
-  const table = guides.find((g) => g.name === name)?.debug
+  const guide = guides.find((g) => g.name === name)
+  const table = simple ? guide?.debug : undefined
+  const { min, max } = waxPoints(card.slots)
   const threshold =
     used > 0 && !final && !(whistle && stats.melody)
       ? table?.rows[Math.max(0, Number(stars) - 3)]?.[used]
       : undefined
   const score = whistle ? stats.scp + 2 * stats.bms : stats.hah
-  const wax = ['Hard Wax', 'Swirled Wax', 'Caustic Wax'].find((w) => tip?.action.includes(w))
+  const wax = ['Hard Wax', 'Swirled Wax', 'Caustic Wax', 'Soft Wax', 'Debug Wax'].find((w) =>
+    tip?.action.includes(w),
+  )
   function field(key: 'hah' | 'crah' | 'scp' | 'bms', title: string) {
     return (
       <label>
@@ -128,13 +135,19 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
         {!editing && (
           <>
             <Slots card={card} highlight={!advice || !!wax} />
-            {tip && <div className="text-[#b8d5c8] text-base">{bonus}</div>}
+            {waxes !== '' && (
+              <div className="text-sm text-[#ffdc81]">
+                {en ? 'Wax points' : 'Очки воска'} · {min}
+                {min !== max && '–' + max}
+              </div>
+            )}
+            {simple && tip && <div className="text-[#b8d5c8] text-base">{bonus}</div>}
           </>
         )}
         {editing ? (
           <>
             {children}
-            {manual && (
+            {manual && simple && (
               <div key={name}>
                 {whistle ? (
                   <>
@@ -176,6 +189,20 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
                 <h2>{tip.action}</h2>
               </div>
               <div>{tip.reason}</div>
+              {guide?.star &&
+                name !== 'Beret' &&
+                tip.action === 'Hard Wax' &&
+                (used === 0 || used === 4) && (
+                  <div className="flex items-center gap-2 mt-3 text-sm text-[#bfd5cb]">
+                    <img width="30" src={itemIcon('Caustic Wax', 'waxes')} alt="" />
+                    <div>
+                      <span className="text-green-400">☆</span> Caustic Wax ·{' '}
+                      {en
+                        ? '4 points on success. Only risk a replaceable item. Failure destroys it.'
+                        : '4 очка при успехе. Рискуй, только если есть замена. При неудаче биквип сломается.'}
+                    </div>
+                  </div>
+                )}
             </div>
             {threshold && (
               <details>
@@ -210,10 +237,7 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
                   : 'Проверь статы и воски. Пропущенные бонусы считаются нулём.'}
               </div>
             ) : (
-              <div>
-                {en ? 'Advice is available for ' : 'Советы пока доступны для '}
-                {supported.join(', ')}.
-              </div>
+              <div>{en ? 'No guide for this item yet.' : 'Для этого предмета пока нет гайда.'}</div>
             )}
             {details}
           </>
@@ -223,6 +247,11 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
             <summary>{en ? 'Screenshot' : 'Скриншот'}</summary>
             <img src={preview} alt="" />
           </details>
+        )}
+        {guide && advice && (
+          <div className="guide catalogue">
+            <Entry inline item={en ? localize(guide) : guide} en={en} />
+          </div>
         )}
         {!advice && needsData && tip && <div className="text-[#ffdc81]">{tip.reason}</div>}
         <div className="flex gap-3 flex-wrap items-center">
