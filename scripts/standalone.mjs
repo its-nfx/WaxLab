@@ -30,7 +30,7 @@ const html = read('index.html')
       '</style>',
   )
 if (
-  html.includes('/WaxLab/') ||
+  html.replaceAll('https://github.com/its-nfx/WaxLab/', '').includes('/WaxLab/') ||
   !html.includes('Debug Wax') ||
   html.split(logo).length !== 3 ||
   !html.includes('data:image/webp')

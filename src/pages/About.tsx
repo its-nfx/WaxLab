@@ -56,6 +56,12 @@ export default function About({ en }: { en: boolean }) {
           ? 'The Analyzer reads screenshots on your device. WaxLab uses GoatCounter for page visit statistics.'
           : 'Анализатор обрабатывает скриншоты на твоём устройстве. Статистику посещений страниц собирает GoatCounter.'}
       </p>
+      <footer className="text-center text-base text-[#c2d2c8]">
+        {en ? 'Made with 💗 by ' : 'Сделано с 💗 от '}
+        <a href="https://github.com/its-nfx" className="font-bold text-[#ffcb35] hover:underline">
+          its-nfx
+        </a>
+      </footer>
     </div>
   )
 }

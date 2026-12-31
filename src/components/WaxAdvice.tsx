@@ -1,4 +1,5 @@
 import { Entry } from '../pages/Beequips'
+import UpgradeOdds from './UpgradeOdds'
 import { localize } from '../locales/en'
 import { useState, type ReactNode } from 'react'
 import { guides } from '../data/beequips'
@@ -202,6 +203,7 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
                   </div>
                 )}
             </div>
+            {!final && <UpgradeOdds card={card} en={en} />}
             {threshold && (
               <details>
                 <summary>{en ? 'When to use Debug Wax' : 'Когда использовать Debug Wax'}</summary>
@@ -245,6 +247,22 @@ export default function WaxAdvice({ card, en, preview, choose, reset, children }
             <summary>{en ? 'Screenshot' : 'Скриншот'}</summary>
             <img src={preview} alt="" />
           </details>
+        )}
+        {advice && (
+          <a
+            className="text-sm text-[#aec6bb] underline"
+            target="_blank"
+            rel="noreferrer"
+            href={
+              'https://github.com/its-nfx/WaxLab/issues/new?' +
+              new URLSearchParams({
+                title: 'Analyzer · ' + (names.includes(name) ? name : 'Beequip'),
+                body: [tip?.action, en ? 'Expected result' : 'Ожидаемый результат', ''].join('\n\n'),
+              })
+            }
+          >
+            {en ? 'Report a bug on GitHub (public)' : 'Сообщить об ошибке на GitHub (публично)'}
+          </a>
         )}
         {guide && advice && (
           <div className="guide catalogue">

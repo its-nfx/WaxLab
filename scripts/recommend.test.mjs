@@ -179,3 +179,30 @@ test('use the point threshold even before slot four, only for point-based routes
   assert.equal(decide('Snow Tiara', ''), hard)
   assert.equal(decide('Pinecone', '+15% Pine Tree Field Capacity'), 'Swirled Wax / Hard Wax')
 })
+import { weights } from '../src/data/upgradeWeights.ts'
+import { pointOdds } from '../src/utils/pointOdds.ts'
+test('upgrade weights cover the catalogue and normalize per point', () => {
+  for (const name of supported) {
+    const rows = weights[name]
+    assert.ok(rows?.length, name)
+    for (const stars of [0, 2.5, 5]) {
+      const values = pointOdds(rows, stars, true, [])
+      assert.ok(Math.abs(values.reduce((a, b) => a + b, 0) - 1) < 1e-10, name)
+    }
+  }
+  assert.ok(Math.abs(pointOdds(weights.Pinecone, 5, false, [])[2] - 1/7)<1e-12)
+  assert.equal(pointOdds(weights.Pinecone, 5, false, [0, 1, 3])[2], 1)
+  assert.equal(pointOdds(weights.Whistle, 5, false, [])[2], 0)
+  assert.deepEqual(
+    pointOdds(
+      [
+        ['A', 0, 1, 2, false, 1],
+        ['B', 1, 1, 1, false, 1],
+      ],
+      2.5,
+      false,
+      [],
+    ),
+    [0.2, 0.8],
+  )
+})
