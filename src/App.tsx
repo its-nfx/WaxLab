@@ -80,7 +80,7 @@ export default function App() {
             ) : page === 'Basics' ? (
               <Basics en={en} />
             ) : page === 'Values' ? (
-              <Values copy={copy} />
+              <Values en={en} />
             ) : (
               <Beequips en={en} />
             )}
